@@ -2,6 +2,8 @@
 
 Reference diagrams for 3-way and 4-way switch wiring. Eight layouts, using 14/2 and 14/3 only. The layouts with power and the light both at switch 1 have a pre-2011 vs current NEC era toggle. Grounds are hidden by default.
 
+https://tradesapps.github.io/threeways/
+
 ## Regenerate
 
 From the repository root:
@@ -24,11 +26,11 @@ Layout keys:
 | 7 | `two-sw1Light-old`, `two-sw1Light-now` |
 | 8 | `four-sw1Light-old`, `four-sw1Light-now` |
 
-`old` is the pre-2011 view and `now` is the current-code view. `src/build.mjs` writes `scene-<key>.json`, `v3-<key>.svg`, and `v3-<key>-grounds.svg` in the current directory.
+`old` is the pre-2011 view and `now` is the current-code view. With no keys, `node src/build.mjs` rebuilds every layout. It writes `scenes/scene-<key>.json`, `dist/v3-<key>.svg`, `dist/v3-<key>-grounds.svg`, and `apps/scenes.js`. GitHub Pages publishes `apps/` on push to `main`.
 
 ## Known issues
 
-The layout 7 current-code view has 1 crossing. The layout 8 current-code view has 7.
+With grounds hidden, every view has zero crossings. With grounds shown, layouts 1–6 and the pre-2011 views of layouts 7 and 8 also have zero crossings. The layout 7 current-code view has 4 crossings, and the layout 8 current-code view has 4 crossings.
 
 ## Live page
 

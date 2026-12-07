@@ -1,34 +1,105 @@
-export function toSvg(sc, showG = true) {
-  const col = { black: ['#171717', '#7A7A7A'], white: ['#F2F2F2', '#4A4A4A'], whiteHot: ['#F2F2F2', '#4A4A4A'], red: ['#C62828', '#5B1010'], ground: ['#2E7D32', '#1B4D1F'] };
-  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="${sc.h}" viewBox="0 0 1280 ${sc.h}" font-family="Arial" style="background:#fff">`];
+const COL = {
+  black: ['#171717', '#7A7A7A'],
+  white: ['#F4F4F4', '#4A4A4A'],
+  red: ['#C62828', '#5B1010'],
+  ground: ['#2E7D32', '#1B4D1F'],
+};
+const TAPE = { red: '#C62828', black: '#171717' };
+
+function parse(d) {
+  return [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+}
+
+function tapeMark(d, color) {
+  const pts = parse(d);
+  if (pts.length < 2) return '';
+  const a = pts[pts.length - 2];
+  const b = pts[pts.length - 1];
+  const len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+  if (len < 8) return '';
+  const back = Math.min(16, len * 0.55);
+  const x = b[0] - ((b[0] - a[0]) * back) / len;
+  const y = b[1] - ((b[1] - a[1]) * back) / len;
+  const vertical = Math.abs(b[0] - a[0]) < 0.6;
+  const rw = vertical ? 5 : 12;
+  const rh = vertical ? 12 : 5;
+  return `<rect x="${x - rw / 2}" y="${y - rh / 2}" width="${rw}" height="${rh}" fill="${color}" stroke="${color === TAPE.red ? '#5B1010' : '#111'}" stroke-width="0.6"/>`;
+}
+
+function legend(showG, h) {
+  const y = h - 76;
+  const y2 = y + 28;
+  const sw = (x, kind, label, tape) => {
+    const [f, ol] = COL[kind];
+    const dash = kind === 'ground' ? ' stroke-dasharray="5 3.5"' : '';
+    const band = tape ? `<rect x="${x + 11}" y="${y - 2.5}" width="12" height="5" fill="${TAPE[tape]}"/>` : '';
+    return `<path d="M${x} ${y}L${x + 28} ${y}" fill="none" stroke="${ol}" stroke-width="5.5" stroke-linecap="round"/><path d="M${x} ${y}L${x + 28} ${y}" fill="none" stroke="${f}" stroke-width="2.7" stroke-linecap="round"${dash}/>${band}<text x="${x + 34}" y="${y + 4}" font-size="11" fill="#333">${label}</text>`;
+  };
+  const dot = (x, k, label, fill) => `<circle cx="${x}" cy="${y2}" r="6" fill="${fill}" stroke="#3A3A3A" stroke-width="1.2"/><text x="${x + 12}" y="${y2 + 4}" font-size="11" fill="#333">${label}</text>`;
+  const parts = [
+    sw(36, 'black', 'Black (hot or switched return)'),
+    sw(268, 'white', 'White (neutral)'),
+    sw(420, 'red', 'Red (traveler)'),
+    sw(560, 'white', 'White, black tape (hot)', 'black'),
+    sw(760, 'white', 'White, red tape (traveler)', 'red'),
+  ];
+  if (showG) parts.push(sw(990, 'ground', 'Bare ground'));
+  parts.push(
+    dot(42, 'common', 'Common (dark)', '#1A1A1A'),
+    dot(200, 'brass', 'Traveler or lamp hot (brass)', '#C49A3C'),
+    dot(470, 'silver', 'Lamp neutral (silver)', '#C5CAD0'),
+    `<polygon points="690,${y2 - 8} 696.5,${y2 + 2} 694.5,${y2 + 8} 685.5,${y2 + 8} 683.5,${y2 + 2}" fill="#F3EEE6" stroke="#4A4A4A" stroke-width="1"/><text x="704" y="${y2 + 4}" font-size="11" fill="#333">Wire nut</text>`,
+    `<rect x="820" y="${y2 - 6}" width="28" height="12" rx="2" fill="#C4BEB4" stroke="#5E584E"/><text x="854" y="${y2 + 4}" font-size="11" fill="#333">14/2 or 14/3 sheath</text>`,
+  );
+  if (showG) parts.push(dot(1120, 'green', 'Ground screw', '#2E7D32'));
+  return parts.join('');
+}
+
+export function toSvg(sc, showG = false) {
+  const h = sc.h;
+  const w = sc.w || 1280;
+  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Helvetica, sans-serif" style="background:#fff">`];
   for (const e of sc.els) {
     const cx = e.x + e.w / 2;
     if (e.t === 'light') {
-      const c = e.oct, { x, y, w, h } = e;
-      o.push(`<path d="M${x + c} ${y}L${x + w - c} ${y}L${x + w} ${y + c}L${x + w} ${y + h - c}L${x + w - c} ${y + h}L${x + c} ${y + h}L${x} ${y + h - c}L${x} ${y + c}Z" fill="#A8D4EB" stroke="#2E6A8C" stroke-width="1.75"/>`);
-      o.push(`<rect x="${cx - 50}" y="${y + 86}" width="100" height="26" rx="3" fill="#E8E8E8" stroke="#4A5560"/><text x="${cx}" y="${y + 80}" font-size="34" text-anchor="middle">💡</text>`);
+      const c = e.oct;
+      const { x, y, w: ew, h: eh } = e;
+      o.push(`<path d="M${x + c} ${y}L${x + ew - c} ${y}L${x + ew} ${y + c}L${x + ew} ${y + eh - c}L${x + ew - c} ${y + eh}L${x + c} ${y + eh}L${x} ${y + eh - c}L${x} ${y + c}Z" fill="#D7E8F2" stroke="#2E6A8C" stroke-width="1.75"/>`);
       o.push(`<text x="${cx}" y="${y + 22}" font-size="15" font-weight="600" text-anchor="middle" fill="#143044">${e.title}</text><text x="${cx}" y="${y + 38}" font-size="11" text-anchor="middle" fill="#2C5570">${e.sub}</text>`);
+      o.push(`<text x="${cx}" y="${y + 78}" font-size="30" text-anchor="middle">💡</text>`);
+      o.push(`<rect x="${cx - 50}" y="${y + 86}" width="100" height="26" rx="3" fill="#E8E8E8" stroke="#4A5560"/>`);
     } else {
-      o.push(`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="10" fill="#A8D4EB" stroke="#2E6A8C" stroke-width="1.75"/><rect x="${cx - 32}" y="${e.y + 100}" width="64" height="120" rx="4" fill="#E8E8E8" stroke="#4A5560"/>`);
+      o.push(`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" rx="10" fill="#D7E8F2" stroke="#2E6A8C" stroke-width="1.75"/>`);
+      o.push(`<rect x="${cx - 32}" y="${e.y + 100}" width="64" height="120" rx="4" fill="#E4E4E4" stroke="#4A5560"/>`);
       o.push(`<text x="${cx}" y="${e.y + 154}" font-size="12" font-weight="600" text-anchor="middle" fill="#143044">${e.title}</text><text x="${cx}" y="${e.y + 168}" font-size="10" text-anchor="middle" fill="#2C5570">${e.sub}</text>`);
     }
   }
   for (const s of sc.sheaths) {
-    const d = showG ? s.d : s.d0, w = showG ? s.w : s.w0;
-    o.push(`<path d="${d}" fill="none" stroke="#8A8070" stroke-width="${w + 2}"/><path d="${d}" fill="none" stroke="#EFE8DC" stroke-width="${w}"/>`);
+    o.push(`<path d="${s.d}" fill="none" stroke="#5E584E" stroke-width="${s.w + 3}" stroke-linecap="butt" stroke-linejoin="round"/>`);
+    o.push(`<path d="${s.d}" fill="none" stroke="#C4BEB4" stroke-width="${s.w}" stroke-linecap="butt" stroke-linejoin="round"/>`);
     if (s.label) o.push(`<text x="${s.lab[1]}" y="${s.lab[2]}" text-anchor="${s.lab[0]}" font-size="12" font-weight="600" fill="#333">${s.label}</text>`);
   }
-  for (const w of sc.wires) {
-    if (w.g && !showG) continue;
-    const [f, ol] = col[w.k];
-    o.push(`<path d="${w.d}" fill="none" stroke="${ol}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${w.d}" fill="none" stroke="${f}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" ${w.k === 'ground' ? 'stroke-dasharray="5 3.5"' : ''}/>`);
-    for (const [x, y, v] of w.tp) o.push(v ? `<rect x="${x - 2.5}" y="${y - 6}" width="5" height="12" fill="#C62828"/>` : `<rect x="${x - 6}" y="${y - 2.5}" width="12" height="5" fill="#C62828"/>`);
+  for (const wire of sc.wires) {
+    if (wire.g && !showG) continue;
+    const [f, ol] = COL[wire.k] || COL.black;
+    const dash = wire.k === 'ground' ? ' stroke-dasharray="5 3.5"' : '';
+    o.push(`<path d="${wire.d}" fill="none" stroke="${ol}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+    o.push(`<path d="${wire.d}" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"${dash}/>`);
+    if (wire.tape) o.push(tapeMark(wire.d, TAPE[wire.tape] || TAPE.red));
   }
   const scol = { common: '#1A1A1A', brass: '#C49A3C', green: '#2E7D32', silver: '#C5CAD0' };
-  for (const s of sc.screws) { if (s.g && !showG) continue; o.push(`<circle cx="${s.x}" cy="${s.y}" r="6.5" fill="${scol[s.k]}" stroke="#3A3A3A" stroke-width="1.3"/>`); if (s.l) o.push(`<text x="${s.lx}" y="${s.ly}" font-size="9.5" text-anchor="${s.la}" fill="#2C5570">${s.l}</text>`); }
-  const nut = (n) => { o.push(`<polygon points="${n.x},${n.y - 9} ${n.x + 6.5},${n.y + 1.5} ${n.x + 4.5},${n.y + 8} ${n.x - 4.5},${n.y + 8} ${n.x - 6.5},${n.y + 1.5}" fill="#F3EEE6" stroke="#4A4A4A" stroke-width="1.2"/>`); if (n.lp) o.push(`<text x="${n.lp[1]}" y="${n.lp[2]}" font-size="10" text-anchor="${n.lp[0]}" fill="#2C5570">${n.l}</text>`); };
-  for (const n of sc.nuts) { if (n.g && !showG) continue; nut(n); }
+  for (const s of sc.screws) {
+    if (s.g && !showG) continue;
+    o.push(`<circle cx="${s.x}" cy="${s.y}" r="6.5" fill="${scol[s.k]}" stroke="#3A3A3A" stroke-width="1.3"/>`);
+    if (s.l) o.push(`<text x="${s.lx}" y="${s.ly}" font-size="9.5" text-anchor="${s.la}" fill="#2C5570">${s.l}</text>`);
+  }
+  const nut = (n) => {
+    o.push(`<polygon points="${n.x},${n.y - 9} ${n.x + 6.5},${n.y + 1.5} ${n.x + 4.5},${n.y + 8} ${n.x - 4.5},${n.y + 8} ${n.x - 6.5},${n.y + 1.5}" fill="#F3EEE6" stroke="#4A4A4A" stroke-width="1.2"/>`);
+    if (n.lp) o.push(`<text x="${n.lp[1]}" y="${n.lp[2]}" font-size="10" text-anchor="${n.lp[0]}" fill="#2C5570">${n.l}</text>`);
+  };
+  for (const n of sc.nuts) if (!n.g || showG) nut(n);
   for (const n of sc.caps) nut(n);
+  o.push(legend(showG, h));
   o.push('</svg>');
   return o.join('\n');
 }

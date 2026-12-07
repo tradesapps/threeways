@@ -1,34 +1,51 @@
-// Layout 3: power at the light, light -> Switch 1 (14/2: white taped = always-hot feed, black = switched return) -> Switch 2
-import { Scene, sw3, light } from './geom.mjs';
-export function lightEndLight(S, twoGrounds) {
-  // feed from the right edge into the light's right side: white 140 (top), ground 148, black 156
-  S.cable('c1', ['white', 'ground', 'black'], [[1280, 148], [760, 148]], 'From breaker (15 A)', ['end', 1268, 130]);
-  S.wire('c1', 'white', [], [[664, 140], [664, 132]]);
-  if (twoGrounds) { // a second cable ground arrives from the right: splice it with the feed ground first
-    S.wire('c1', 'ground', [], [[684, 148], [684, 170]]);
-    S.nut(684, 170, '', null, 1); S.extra('ground', [[684, 170], [640, 170]], 1);
-  } else S.wire('c1', 'ground', [], [[648, 148], [648, 170], [640, 170]]);
-  S.wire('c1', 'black', [], [[700, 156], [700, 184]]);
-  S.nut(700, 184, 'line', ['start', 712, 188]);
-  S.nut(640, 170, '', null, 1); S.extra('ground', [[640, 170], [640, 132]], 1); S.gscrew(640, 132);
-}
+// Layout 3: power at the light, then Switch 1, then Switch 2.
+// The 14/2 white is the always-hot supply (black tape). 14/3 white is a traveler (red tape).
+import { Scene, sw3, light, spread, TOPY, BOTY, LTY, LRX, W2, W3 } from './geom.mjs';
+
 export default function () {
   const S = new Scene('two-lightEnd');
-  S.addEl(sw3('S1', 'Switch 1', '3-way')); S.addEl(sw3('S2', 'Switch 2', '3-way')); S.addEl(light());
-  lightEndLight(S);
-  // light -> S1 14/2: at light 592 B, 600 G, 608 Wt ; at S1 224 B, 232 G, 240 Wt (COM)
-  S.cable('c2', ['black', 'ground', 'wt'], [[600, 240], [600, 300], [232, 300], [232, 380]], '14/2 to Switch 1', ['middle', 416, 284]);
-  S.wire('c2', 'black', [[616, 132], [616, 160], [592, 160]], [[224, 420], [176, 420], [176, 462]]);
-  S.wire('c2', 'ground', [[640, 170], [600, 170]], [[232, 430], [184, 430], [184, 540]]);
-  S.wire('c2', 'wt', [[700, 184], [608, 184]], [[240, 480]]);
-  // S1 -> S2 14/3 under: S1 176 B,184 G,192 R,200 Wt -> S2 1104 B,1096 G,1088 R,1080 Wt
-  S.cable('c3', ['black', 'ground', 'red', 'wt'], [[188, 700], [188, 768], [1092, 768], [1092, 700]], '14/3', ['middle', 640, 804]);
-  S.wire('c3', 'black', [[176, 462]], [[1104, 450], [1040, 450], [1040, 480]]);
-  S.wire('c3', 'ground', [[184, 540]], [[1096, 540]]);
-  S.wire('c3', 'red', [[224, 600], [224, 624], [192, 624]], [[1088, 624], [1056, 624], [1056, 600]]);
-  S.wire('c3', 'wt', [[256, 600], [256, 640], [200, 640]], [[1080, 640], [1024, 640], [1024, 600]]);
-  S.nut(176, 462, 'SW hot', ['start', 190, 466]);
-  S.nut(184, 540, '', null, 1); S.extra('ground', [[184, 540], [208, 540]], 1); S.gscrew(208, 540);
-  S.extra('ground', [[1096, 540], [1072, 540]], 1); S.gscrew(1072, 540);
+  S.addEl(sw3('S1', 'Switch 1', '3-way'));
+  S.addEl(sw3('S2', 'Switch 2', '3-way'));
+  S.addEl(light());
+
+  S.sheath([[1280, 148], [LRX, 148]], 'From breaker (15 A)', ['end', 1268, 132], W2);
+  S.sheath([[600, LTY], [600, 300], [240, 300], [240, TOPY]], '14/2 to Switch 1', ['middle', 420, 284], W2);
+  S.sheath([[240, BOTY], [240, 820], [1040, 820], [1040, BOTY]], '14/3', ['middle', 640, 844], W3);
+
+  const C = spread(600, LTY, 'v', 3);
+  const F = spread(LRX, 148, 'h', 3);
+  S.lead('black', [C[0], [C[0][0], 156], [616, 156], [616, 132]]);
+  S.lead('ground', [C[1], [C[1][0], 170], [640, 170]]);
+  S.lead('wt', [C[2], [C[2][0], 186], [720, 186]], 'black');
+  S.lead('white', [F[0], [664, F[0][1]], [664, 132]]);
+  S.lead('ground', [F[1], [650, F[1][1]], [650, 170], [640, 170]]);
+  S.lead('black', [F[2], [732, F[2][1]], [732, 186], [720, 186]]);
+  S.lead('ground', [[640, 170], [640, 132]]);
+  S.gscrew(640, 132);
+  S.nut(720, 186, 'line', ['start', 730, 190]);
+
+  // Switch 1 top: switched black, always-hot white, ground
+  S.lead('black', [[234, TOPY], [234, 450], [186, 450]]);
+  S.lead('wt', [[240, TOPY], [240, 480]], 'black');
+  S.lead('ground', [[246, TOPY], [246, 520], [300, 520]]);
+  S.nut(186, 450, 'SW hot', ['start', 196, 454]);
+  S.nut(300, 520, '', null, 1);
+  S.lead('ground', [[300, 520], [300, 500], [272, 500]]);
+  S.gscrew(272, 500);
+  // Switch 1 bottom 14/3
+  const b = spread(240, BOTY, 'v', 4);
+  S.lead('black', [b[0], [186, b[0][1]], [186, 450]]);
+  S.lead('red', [b[1], [b[1][0], 624], [224, 624], [224, 600]]);
+  S.lead('wt', [b[2], [b[2][0], 612], [256, 612], [256, 600]], 'red');
+  S.lead('ground', [b[3], [300, b[3][1]], [300, 520]]);
+
+  // Switch 2
+  S.lead('ground', [[1031, BOTY], [980, BOTY], [980, 520]]);
+  S.lead('red', [[1037, BOTY], [1037, 624], [1024, 624], [1024, 600]]);
+  S.lead('wt', [[1043, BOTY], [1043, 612], [1056, 612], [1056, 600]], 'red');
+  S.lead('black', [[1049, BOTY], [1092, BOTY], [1092, 460], [1040, 460], [1040, 480]]);
+  S.nut(980, 520, '', null, 1);
+  S.lead('ground', [[980, 520], [980, 500], [1008, 500]]);
+  S.gscrew(1008, 500);
   return S.scene();
 }
