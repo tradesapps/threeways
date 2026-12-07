@@ -1,0 +1,20 @@
+scene-four-lightEnd.json           grounds-on  wires 18 bends 52 cross 0 overlap 0 
+scene-four-lightEnd.json           grounds-off wires 10 bends 39 cross 0 overlap 0 
+scene-four-lightMid.json           grounds-on  wires 18 bends 60 cross 0 overlap 0 
+scene-four-lightMid.json           grounds-off wires 11 bends 47 cross 0 overlap 0 
+scene-four-sw1.json                grounds-on  wires 17 bends 53 cross 0 overlap 0 
+scene-four-sw1.json                grounds-off wires 10 bends 40 cross 0 overlap 0 
+scene-four-sw1Light-now.json       grounds-on  wires 23 bends 89 cross 20 overlap 1 [["ground","white",[288,46
+scene-four-sw1Light-now.json       grounds-off wires 14 bends 60 cross 7 overlap 1 [["black","white",[296,660]
+scene-four-sw1Light-old.json       grounds-on  wires 17 bends 67 cross 0 overlap 0 
+scene-four-sw1Light-old.json       grounds-off wires 10 bends 49 cross 0 overlap 0 
+scene-two-lightEnd.json            grounds-on  wires 13 bends 36 cross 0 overlap 0 
+scene-two-lightEnd.json            grounds-off wires 7 bends 27 cross 0 overlap 0 
+scene-two-lightMid.json            grounds-on  wires 13 bends 47 cross 0 overlap 0 
+scene-two-lightMid.json            grounds-off wires 8 bends 37 cross 0 overlap 0 
+scene-two-sw1.json                 grounds-on  wires 12 bends 37 cross 0 overlap 0 
+scene-two-sw1.json                 grounds-off wires 7 bends 28 cross 0 overlap 0 
+scene-two-sw1Light-now.json        grounds-on  wires 16 bends 52 cross 5 overlap 0 [["ground","white",[288,460
+scene-two-sw1Light-now.json        grounds-off wires 9 bends 35 cross 1 overlap 0 [["black","white",[296,660],
+scene-two-sw1Light-old.json        grounds-on  wires 13 bends 40 cross 0 overlap 0 
+scene-two-sw1Light-old.json        grounds-off wires 7 bends 29 cross 0 overlap 0 
