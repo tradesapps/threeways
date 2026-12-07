@@ -30,6 +30,10 @@ h1 { font-size: 1.75rem; margin: 8px 0 0; }
 
 h2 { font-size: 1.25rem; margin: 0 0 8px; }
 
+nav.layouts { width: min(1100px, calc(100% - 32px)); margin: 8px auto 0; }
+nav.layouts ul { margin: 0; padding-left: 1.2rem; }
+nav.layouts li { margin: 2px 0; }
+
 .pointer {
   margin: 0;
   padding: 10px 12px;
@@ -42,8 +46,16 @@ h2 { font-size: 1.25rem; margin: 0 0 8px; }
   display: flex;
   flex-wrap: wrap;
   gap: 16px 24px;
-  align-items: flex-end;
+  align-items: flex-start;
   margin: 16px 0;
+}
+
+fieldset.is-disabled {
+  opacity: 0.55;
+}
+
+fieldset.is-disabled label.choice {
+  cursor: default;
 }
 
 fieldset {

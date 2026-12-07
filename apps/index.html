@@ -3,15 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>3-way switch wiring</title>
+  <title>How to wire 3-way and 4-way light switches</title>
+  <meta name="description" content="How to wire 3-way and 4-way light switches, with diagrams for each power location, current-code and pre-2011 cable.">
+  <meta name="keywords" content="3-way switch wiring, 4-way switch, traveler wires, 14/3, 14/2, NEC 404.2(C), neutral at switch">
+  <link rel="canonical" href="https://tradesapps.github.io/threeways/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to wire 3-way and 4-way light switches">
+  <meta property="og:description" content="How to wire 3-way and 4-way light switches, with diagrams for each power location, current-code and pre-2011 cable.">
+  <meta property="og:url" content="https://tradesapps.github.io/threeways/">
+  <meta property="og:image" content="https://tradesapps.github.io/threeways/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to wire 3-way and 4-way light switches">
+  <meta name="twitter:description" content="How to wire 3-way and 4-way light switches, with diagrams for each power location, current-code and pre-2011 cable.">
+  <meta name="twitter:image" content="https://tradesapps.github.io/threeways/og.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to wire 3-way and 4-way light switches",
+    "description": "How to wire 3-way and 4-way light switches, with diagrams for each power location, current-code and pre-2011 cable.",
+    "image": "https://tradesapps.github.io/threeways/og.png",
+    "author": { "@type": "Organization", "name": "BeeDesk, Inc." },
+    "publisher": { "@type": "Organization", "name": "BeeDesk, Inc." },
+    "step": [
+      { "@type": "HowToStep", "name": "Breaker", "text": "A 15 A breaker feeds the circuit with 14/2. Black to the breaker, white to the neutral bar, bare to the ground bar. Switch the breaker off before opening any box." },
+      { "@type": "HowToStep", "name": "Switch 1", "text": "The 14/2 from the breaker drops in from above. Its black lands on the common. The 14/3 black and red land on the two traveler screws. The breaker white and the 14/3 white are nutted together as the neutral." },
+      { "@type": "HowToStep", "name": "Switch 2", "text": "The 14/3 black and red land on the traveler screws. The 14/3 white is nutted to the white of the 14/2 that goes to the light. The black of that 14/2 lands on the common and is the switched hot to the lamp." },
+      { "@type": "HowToStep", "name": "Light", "text": "Black from Switch 2 to the brass screw, white to the silver screw, bare ground to the fixture ground." }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <header>
     <p class="pointer">Safety notes and permits are at the bottom of this page. This is a wiring reference, not an electrical code ruling.</p>
-    <h1>3-way switch wiring</h1>
+    <h1>How to wire 3-way and 4-way light switches</h1>
+    <p>Diagrams for each place the power can enter, in current-code cable and in pre-2011 cable.</p>
   </header>
-  <main id="app"></main>
+  <nav class="layouts" aria-label="Layouts">
+    <h2>Layouts</h2>
+    <ul>
+      <li>Two 3-ways, power at switch 1, light at the end</li>
+      <li>Two 3-ways, power and light both at switch 1</li>
+      <li>Two 3-ways, power at the light, light between the switches (current code and pre-2011)</li>
+      <li>Two 3-ways, power at the light, light at the end of the run (current code and pre-2011)</li>
+      <li>Two 3-ways and a 4-way, power at switch 1, light at the end</li>
+      <li>Two 3-ways and a 4-way, power and light both at switch 1</li>
+      <li>Two 3-ways and a 4-way, power at the light, light between the switches (current code and pre-2011)</li>
+      <li>Two 3-ways and a 4-way, power at the light, light at the end of the run (current code and pre-2011)</li>
+    </ul>
+  </nav>
+  <main id="app">
+    <h2>Power at Switch 1, light at the end</h2>
+    <p>This is the diagram shown when the page first loads: two 3-way switches, power at Switch 1, the light at the end of the run. The 14/3 between the switches carries a true white neutral, so current code and pre-2011 cable are the same.</p>
+    <ol class="steps">
+      <li><strong>Breaker.</strong> A 15 A breaker feeds the circuit with 14/2 (12-gauge and a 20 A breaker if you use 12/2). Black to the breaker, white to the neutral bar, bare to the ground bar. Always switch the breaker off before opening any box.</li>
+      <li><strong>Switch 1.</strong> The 14/2 from the breaker drops in from above. Its black lands on the common (dark screw, top of the switch). The 14/3 black and red land on the two traveler screws (bottom). The breaker white and the 14/3 white are nutted together (neutral, not on the switch). Grounds are nutted; pigtail to the green screw and to the box if it is metal.</li>
+      <li><strong>Switch 2.</strong> The 14/3 black and red land on the traveler screws. The 14/3 white is nutted to the white of the 14/2 that goes to the light. The black of that 14/2 lands on the common and carries the switched hot to the lamp. Grounds as in Switch 1.</li>
+      <li><strong>Light.</strong> One ceiling box with one lamp. Black (switched hot) to the brass screw, white to the silver screw, bare ground to the fixture ground.</li>
+    </ol>
+  </main>
   <script src="scenes.js"></script>
   <script src="app.js"></script>
 </body>

@@ -1,8 +1,9 @@
 // Layout 2: power at the light, light between the switches
-import { Scene, sw3, light, spread, TOPY, LTY, LRX, W2, W3 } from './geom.mjs';
+import { Scene, sw3, light, spread, TOPY, BOTY, LTY, LRX, W2, W3 } from './geom.mjs';
 
-export default function () {
-  const S = new Scene('two-lightMid');
+export default function (era = 'old') {
+  const now = era === 'now';
+  const S = new Scene('two-lightMid-' + era);
   S.addEl(sw3('S1', 'Switch 1', '3-way'));
   S.addEl(sw3('S2', 'Switch 2', '3-way'));
   S.addEl(light());
@@ -46,5 +47,19 @@ export default function () {
   S.lead('black', [[1046, TOPY], [1046, 470], [1040, 470], [1040, 480]]);
   S.lead('wt', [[1054, TOPY], [1092, TOPY], [1092, 620], [1056, 620], [1056, 600]], 'red');
   S.gscrew(1008, 540);
+
+  // Current code: one 14/2 brings the grounded conductor to Switch 1 only.
+  if (now) {
+    S.sheath([[540, LTY], [540, 270], [140, 270], [140, 780], [175, 780], [175, BOTY]], '14/2 neutral', ['start', 148, 258], W2);
+    S.lead('spare', [[534, LTY], [534, 96]]);
+    S.lead('ground', [[540, LTY], [540, 116], [683, 116], [683, 166]]);
+    S.lead('white', [[546, LTY], [546, 128], [664, 128], [664, 140]]);
+    S.cap(534, 96, 'spare', ['end', 522, 88]);
+    S.lead('white', [[169, BOTY], [169, 640]]);
+    S.lead('spare', [[175, BOTY], [175, 652]]);
+    S.lead('ground', [[181, BOTY], [181, 630], [250, 630], [250, 550], [208, 550], [208, 540]]);
+    S.cap(169, 640, 'N, capped', ['end', 156, 632]);
+    S.cap(175, 652, 'spare', ['start', 183, 644]);
+  }
   return S.scene();
 }

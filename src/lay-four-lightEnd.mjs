@@ -1,8 +1,9 @@
 // Layout 6: power at the light, light at the end of the run, 4-way between the 3-ways
 import { Scene, sw3, sw4, light, spread, TOPY, BOTY, LTY, LRX, W2, W3 } from './geom.mjs';
 
-export default function () {
-  const S = new Scene('four-lightEnd');
+export default function (era = 'old') {
+  const now = era === 'now';
+  const S = new Scene('four-lightEnd-' + era);
   S.addEl(sw3('S1', 'Switch 1', '3-way'));
   S.addEl(sw4('F', '4-way', ''));
   S.addEl(sw3('S2', 'Switch 2', '3-way'));
@@ -35,7 +36,7 @@ export default function () {
   const b = spread(240, BOTY, 'v', 4);
   S.lead('black', [b[0], [186, b[0][1]], [186, 450]]);
   S.lead('red', [b[1], [b[1][0], 624], [224, 624], [224, 600]]);
-  S.lead('wt', [b[2], [b[2][0], 612], [256, 612], [256, 600]], 'red');
+  S.lead('wt', [b[2], [b[2][0], 636], [256, 636], [256, 600]], 'red');
   S.lead('ground', [b[3], [300, b[3][1]], [300, 520]]);
 
   // 4-way: red + taped white on the pairs, blacks splice through
@@ -56,10 +57,23 @@ export default function () {
 
   S.lead('ground', [[1031, BOTY], [980, BOTY], [980, 520]]);
   S.lead('red', [[1037, BOTY], [1037, 624], [1024, 624], [1024, 600]]);
-  S.lead('wt', [[1043, BOTY], [1043, 612], [1056, 612], [1056, 600]], 'red');
+  S.lead('wt', [[1043, BOTY], [1043, 636], [1056, 636], [1056, 600]], 'red');
   S.lead('black', [[1049, BOTY], [1092, BOTY], [1092, 460], [1040, 460], [1040, 480]]);
   S.nut(980, 520, '', null, 1);
   S.lead('ground', [[980, 520], [980, 500], [1008, 500]]);
   S.gscrew(1008, 500);
+
+  if (now) {
+    S.sheath([[540, LTY], [540, 250], [120, 250], [120, 880], [172, 880], [172, BOTY]], '14/2 neutral', ['start', 128, 238], W2);
+    S.lead('spare', [[534, LTY], [534, 96]]);
+    S.lead('ground', [[540, LTY], [540, 116], [650, 116], [650, 148]]);
+    S.lead('white', [[546, LTY], [546, 128], [644, 128], [644, 142], [664, 142]]);
+    S.cap(534, 96, 'spare', ['end', 522, 88]);
+    S.lead('white', [[166, BOTY], [166, 640]]);
+    S.lead('spare', [[172, BOTY], [172, 652]]);
+    S.lead('ground', [[178, BOTY], [178, 280], [246, 280], [246, TOPY]]);
+    S.cap(166, 640, 'N, capped', ['end', 154, 632]);
+    S.cap(172, 652, 'spare', ['start', 180, 644]);
+  }
   return S.scene();
 }

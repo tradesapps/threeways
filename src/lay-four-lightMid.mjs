@@ -1,8 +1,9 @@
 // Layout 5: power at the light, 4-way in the traveler run, light between the 3-ways
 import { Scene, sw3, sw4, light, TOPY, BOTY, LTY, LRX, W2, W3 } from './geom.mjs';
 
-export default function () {
-  const S = new Scene('four-lightMid');
+export default function (era = 'old') {
+  const now = era === 'now';
+  const S = new Scene('four-lightMid-' + era);
   S.addEl(sw3('S1', 'Switch 1', '3-way'));
   S.addEl(sw4('F', '4-way', ''));
   S.addEl(sw3('S2', 'Switch 2', '3-way'));
@@ -39,7 +40,7 @@ export default function () {
   S.lead('ground', [[231, BOTY], [186, BOTY], [186, 540], [208, 540]]);
   S.lead('red', [[237, BOTY], [237, 624], [224, 624], [224, 600]]);
   S.lead('black', [[243, BOTY], [243, 470], [240, 470], [240, 480]]);
-  S.lead('wt', [[249, BOTY], [292, BOTY], [292, 612], [256, 612], [256, 600]], 'red');
+  S.lead('wt', [[249, BOTY], [292, BOTY], [292, 636], [256, 636], [256, 600]], 'red');
   S.gscrew(208, 540);
 
   // 4-way. Bottom cable (Switch 1) lands on pair A. Top cable (light) lands on pair B.
@@ -65,5 +66,19 @@ export default function () {
   S.lead('black', [[1046, TOPY], [1046, 470], [1040, 470], [1040, 480]]);
   S.lead('wt', [[1054, TOPY], [1092, TOPY], [1092, 620], [1056, 620], [1056, 600]], 'red');
   S.gscrew(1008, 540);
+
+  if (now) {
+    // One 14/2 from the light to Switch 2, beside the 14/3, entering Switch 2 from below.
+    S.sheath([[540, LTY], [540, 270], [140, 270], [140, 900], [1160, 900], [1160, 780], [1110, 780], [1110, BOTY]], '14/2 neutral', ['middle', 640, 884], W2);
+    S.lead('spare', [[534, LTY], [534, 96]]);
+    S.lead('ground', [[540, LTY], [540, 116], [703, 116], [703, 166]]);
+    S.lead('white', [[546, LTY], [546, 128], [664, 128], [664, 140]]);
+    S.cap(534, 96, 'spare', ['end', 522, 88]);
+    S.lead('white', [[1104, BOTY], [1104, 656]]);
+    S.lead('spare', [[1110, BOTY], [1110, 666]]);
+    S.lead('ground', [[1116, BOTY], [1116, 640], [1050, 640], [1050, 540], [1038, 540]]);
+    S.cap(1104, 656, 'N, capped', ['end', 1090, 648]);
+    S.cap(1110, 666, 'spare', ['start', 1118, 658]);
+  }
   return S.scene();
 }

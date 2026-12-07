@@ -48,7 +48,7 @@ export default function (era = 'now') {
   S.lead('ground', [[292, 436], [292, 452]]);
   S.lead('ground', [[292, 452], [292, 508]]);
   S.gscrew(292, 450);
-  S.nut(268, 492, 'neutrals', ['end', 276, 484]);
+  S.nut(268, 492, 'neutrals', ['start', 280, 488]);
   S.nut(308, 430, 'SW hot', ['start', 316, 422]);
 
   // 14/3. Ground takes the left wall to the bus. Black ducks left of the travelers.
@@ -67,7 +67,7 @@ export default function (era = 'now') {
     S.lead('white', [[164, BOTY], [164, 500], [236, 500], [236, 492]]);
     S.lead('spare', [[170, BOTY], [170, 656]]);
     S.lead('ground', [[176, BOTY], [176, 548], [186, 548]]);
-    S.cap(170, 656, 'spare', ['start', 178, 648]);
+    S.cap(170, 656, 'spare', ['end', 158, 652]);
   }
 
   // Light, neutral on the left. Mouth x=560.
@@ -80,7 +80,7 @@ export default function (era = 'now') {
   // so it misses the sheath end and the other three leads.
   S.lead('ground', [[1031, BOTY], [1031, 640], [980, 640]]);
   S.lead('red', [[1037, BOTY], [1037, 624], [1024, 624], [1024, 600]]);
-  S.lead('wt', [[1043, BOTY], [1043, 612], [1056, 612], [1056, 600]], 'red');
+  S.lead('wt', [[1043, BOTY], [1043, 636], [1056, 636], [1056, 600]], 'red');
   S.lead('black', [[1049, BOTY], [1092, BOTY], [1092, 460], [1040, 460], [1040, 480]]);
   if (now) {
     S.lead('white', [[1104, BOTY], [1104, 640]]);

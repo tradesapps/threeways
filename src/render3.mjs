@@ -5,9 +5,34 @@ const COL = {
   ground: ['#2E7D32', '#1B4D1F'],
 };
 const TAPE = { red: '#C62828', black: '#171717' };
+// One band everywhere: 16px along the wire (about 3x the 5.2px outline), 7px across,
+// held 6px back from the terminal so a short run of bare white shows.
+const TAPE_ALONG = 16;
+const TAPE_ACROSS = 7;
+const TAPE_GAP = 6;
 
 function parse(d) {
   return [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+}
+
+// Band on the straight segment from (x1,y1) to the terminal (x2,y2).
+export function tapeBand(x1, y1, x2, y2, color) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return '';
+  const ux = dx / len;
+  const uy = dy / len;
+  const mid = TAPE_GAP + TAPE_ALONG / 2;
+  const cx = x2 - ux * mid;
+  const cy = y2 - uy * mid;
+  const vertical = Math.abs(dx) <= Math.abs(dy);
+  const rw = vertical ? TAPE_ACROSS : TAPE_ALONG;
+  const rh = vertical ? TAPE_ALONG : TAPE_ACROSS;
+  const x = Math.round((cx - rw / 2) * 10) / 10;
+  const y = Math.round((cy - rh / 2) * 10) / 10;
+  const stroke = color === TAPE.red ? '#5B1010' : '#111';
+  return `<rect x="${x}" y="${y}" width="${rw}" height="${rh}" fill="${color}" stroke="${stroke}" stroke-width="0.6"/>`;
 }
 
 function tapeMark(d, color) {
@@ -15,15 +40,7 @@ function tapeMark(d, color) {
   if (pts.length < 2) return '';
   const a = pts[pts.length - 2];
   const b = pts[pts.length - 1];
-  const len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
-  if (len < 8) return '';
-  const back = Math.min(16, len * 0.55);
-  const x = b[0] - ((b[0] - a[0]) * back) / len;
-  const y = b[1] - ((b[1] - a[1]) * back) / len;
-  const vertical = Math.abs(b[0] - a[0]) < 0.6;
-  const rw = vertical ? 5 : 12;
-  const rh = vertical ? 12 : 5;
-  return `<rect x="${x - rw / 2}" y="${y - rh / 2}" width="${rw}" height="${rh}" fill="${color}" stroke="${color === TAPE.red ? '#5B1010' : '#111'}" stroke-width="0.6"/>`;
+  return tapeBand(a[0], a[1], b[0], b[1], color);
 }
 
 function legend(showG, h) {
@@ -32,7 +49,7 @@ function legend(showG, h) {
   const sw = (x, kind, label, tape) => {
     const [f, ol] = COL[kind];
     const dash = kind === 'ground' ? ' stroke-dasharray="5 3.5"' : '';
-    const band = tape ? `<rect x="${x + 11}" y="${y - 2.5}" width="12" height="5" fill="${TAPE[tape]}"/>` : '';
+    const band = tape ? tapeBand(x, y, x + 28, y, TAPE[tape]) : '';
     return `<path d="M${x} ${y}L${x + 28} ${y}" fill="none" stroke="${ol}" stroke-width="5.5" stroke-linecap="round"/><path d="M${x} ${y}L${x + 28} ${y}" fill="none" stroke="${f}" stroke-width="2.7" stroke-linecap="round"${dash}/>${band}<text x="${x + 34}" y="${y + 4}" font-size="11" fill="#333">${label}</text>`;
   };
   const dot = (x, k, label, fill) => `<circle cx="${x}" cy="${y2}" r="6" fill="${fill}" stroke="#3A3A3A" stroke-width="1.2"/><text x="${x + 12}" y="${y2 + 4}" font-size="11" fill="#333">${label}</text>`;
@@ -58,7 +75,10 @@ function legend(showG, h) {
 export function toSvg(sc, showG = false) {
   const h = sc.h;
   const w = sc.w || 1280;
-  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Helvetica, sans-serif" style="background:#fff">`];
+  const names = (sc.els || []).map((e) => e.title).filter(Boolean).join(', ');
+  const title = names ? `Wiring diagram: ${names}` : '3-way switch wiring diagram';
+  const desc = 'Jacketed cable between the boxes. A white re-marked as a traveler has red tape; a white re-marked as an always-hot has black tape.';
+  const o = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Arial, Helvetica, sans-serif" style="background:#fff" role="img" aria-labelledby="diagram-title diagram-desc">`, `<title id="diagram-title">${title}</title>`, `<desc id="diagram-desc">${desc}</desc>`];
   for (const e of sc.els) {
     const cx = e.x + e.w / 2;
     if (e.t === 'light') {

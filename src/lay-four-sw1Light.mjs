@@ -12,14 +12,16 @@ export default function (era = 'now') {
 
   S.sheath([[0, 300], [200, 300], [200, TOPY]], 'From breaker (15 A)', ['start', 12, 282], W2);
   S.sheath([[260, TOPY], [260, 270], [560, 270], [560, LTY]], '14/2 to light', ['middle', 420, 254], W2);
-  S.sheath([[220, BOTY], [220, 770], [590, 770], [590, BOTY]], '14/3', ['middle', 400, 794], W3);
-  S.sheath([[620, TOPY], [620, 340], [1040, 340], [1040, TOPY]], '14/3', ['middle', 840, 324], W3);
+  // Both 4-way to Switch 2 cables leave the bottom of each box. The neutral 14/2, when
+  // present, sits closer to the boxes than the 14/3 so the two sheaths nest without crossing.
+  S.sheath([[220, BOTY], [220, 770], [580, 770], [580, BOTY]], '14/3', ['middle', 400, 754], W3);
+  S.sheath([[680, BOTY], [680, 860], [1100, 860], [1100, BOTY]], '14/3', ['middle', 900, 844], W3);
   if (now) {
-    S.sheath([[170, BOTY], [170, 840], [660, 840], [660, BOTY]], '14/2', ['middle', 400, 824], W2);
+    S.sheath([[170, BOTY], [170, 910], [630, 910], [630, BOTY]], '14/2', ['middle', 390, 894], W2);
     S.sheath(
-      [[710, BOTY], [710, 910], [980, 910], [980, BOTY]],
+      [[710, BOTY], [710, 730], [1000, 730], [1000, BOTY]],
       '14/2 (neutral for Switch 2)',
-      ['middle', 840, 932],
+      ['middle', 860, 714],
       W2,
     );
   }
@@ -43,7 +45,7 @@ export default function (era = 'now') {
   S.lead('ground', [[292, 436], [292, 452]]);
   S.lead('ground', [[292, 452], [292, 508]]);
   S.gscrew(292, 450);
-  S.nut(268, 492, 'neutrals', ['end', 276, 484]);
+  S.nut(268, 492, 'neutrals', ['start', 280, 488]);
   S.nut(308, 430, 'SW hot', ['start', 316, 422]);
 
   if (now) {
@@ -58,7 +60,7 @@ export default function (era = 'now') {
     S.lead('white', [[164, BOTY], [164, 500], [236, 500], [236, 492]]);
     S.lead('spare', [[170, BOTY], [170, 656]]);
     S.lead('ground', [[176, BOTY], [176, 548], [186, 548]]);
-    S.cap(170, 656, 'spare', ['start', 178, 648]);
+    S.cap(170, 656, 'spare', ['end', 158, 652]);
   }
 
   S.lead('white', [[554, LTY], [554, 150], [616, 150], [616, 132]]);
@@ -66,45 +68,48 @@ export default function (era = 'now') {
   S.lead('black', [[566, LTY], [566, 170], [664, 170], [664, 132]]);
   S.gscrew(640, 132);
 
-  // 4-way. Bottom 14/3 on pair A, top 14/3 on pair B. Black splices through.
-  S.lead('wt', [[581, BOTY], [581, 520], [608, 520]], 'red');
-  S.lead('red', [[587, BOTY], [587, 560], [608, 560]]);
-  S.lead('ground', [[593, BOTY], [593, 636], [640, 636]]);
-  S.lead('black', [[599, BOTY], [599, 656], [640, 656]]);
-  S.lead('ground', [[611, TOPY], [611, 620], [640, 620], [640, 614]]);
-  S.lead('red', [[617, TOPY], [617, 540], [672, 540], [672, 560]]);
-  S.lead('wt', [[623, TOPY], [623, 500], [672, 500], [672, 520]], 'red');
-  S.lead('black', [[629, TOPY], [629, 430], [700, 430], [700, 624], [680, 624], [680, 656], [640, 656]]);
-  S.lead('ground', [[640, 636], [640, 620]]);
-  S.nut(640, 656, 'SW hot through', ['end', 588, 640]);
+  // 4-way. Both traveler cables enter from the bottom. Blacks splice through.
+  // Pair A (left cable) and pair B (right cable).
+  S.lead('wt', [[571, BOTY], [571, 520], [608, 520]], 'red');
+  S.lead('red', [[577, BOTY], [577, 560], [608, 560]]);
+  S.lead('ground', [[583, BOTY], [583, 636], [640, 636]]);
+  S.lead('black', [[589, BOTY], [589, 656], [640, 656]]);
+  S.lead('black', [[671, BOTY], [671, 656], [640, 656]]);
+  S.lead('ground', [[677, BOTY], [677, 636], [640, 636]]);
+  S.lead('red', [[683, BOTY], [683, 560], [672, 560]]);
+  S.lead('wt', [[689, BOTY], [689, 488], [672, 488], [672, 520]], 'red');
+  S.lead('ground', [[640, 636], [640, 614]]);
+  S.nut(640, 656, 'SW hot through', ['middle', 640, 678]);
   S.nut(640, 636, '', null, 1);
   S.gscrew(640, 614);
 
   if (now) {
-    S.lead('ground', [[654, BOTY], [654, 662], [716, 662]]);
-    S.lead('spare', [[660, BOTY], [660, 664]]);
-    S.lead('white', [[666, BOTY], [666, 668], [690, 668]]);
-    S.cap(660, 664, 'spare', ['start', 668, 656]);
-    S.lead('white', [[704, BOTY], [704, 668], [690, 668]]);
-    S.lead('spare', [[710, BOTY], [710, 664]]);
-    S.lead('ground', [[716, BOTY], [716, 662]]);
-    S.cap(710, 664, 'spare', ['end', 718, 656]);
-    S.nut(690, 668, 'N through', ['end', 678, 660]);
-    S.lead('ground', [[716, 662], [720, 662], [720, 620], [640, 620]]);
+    // Neutrals stay beside the traveler fans: whites splice low, grounds climb the open right side.
+    S.lead('white', [[624, BOTY], [624, 668], [636, 668]]);
+    S.lead('spare', [[630, BOTY], [630, 678]]);
+    S.lead('ground', [[636, BOTY], [636, 668]]);
+    S.cap(630, 678, 'spare', ['end', 618, 690]);
+    S.lead('white', [[704, BOTY], [704, 455], [665, 455], [665, 668], [636, 668]]);
+    S.lead('spare', [[710, BOTY], [710, 676]]);
+    S.lead('ground', [[716, BOTY], [716, 440], [648, 440], [648, 614]]);
+    S.cap(710, 676, 'spare', ['start', 718, 668]);
+    S.nut(636, 668, 'N through', ['start', 644, 664]);
   }
 
-  // Switch 2 from above. The neutral 14/2, when present, enters from below.
-  S.lead('red', [[1030, TOPY], [988, TOPY], [988, 620], [1024, 620], [1024, 600]], 'red');
-  S.lead('ground', [[1038, TOPY], [1038, 540], [1008, 540]]);
-  S.lead('black', [[1046, TOPY], [1046, 470], [1040, 470], [1040, 480]]);
-  S.lead('wt', [[1054, TOPY], [1092, TOPY], [1092, 620], [1056, 620], [1056, 600]], 'red');
-  S.gscrew(1008, 540);
+  // Switch 2, both cables from below.
+  S.lead('ground', now ? [[1091, BOTY], [1091, 640], [1006, 640]] : [[1091, BOTY], [1091, 640], [1020, 640]]);
+  S.lead('red', [[1097, BOTY], [1097, 624], [1024, 624], [1024, 600]]);
+  S.lead('wt', [[1103, BOTY], [1103, 600], [1056, 600]], 'red');
+  S.lead('black', [[1109, BOTY], [1109, 460], [1040, 460], [1040, 480]]);
+  S.lead('ground', [[1020, 640], [1020, 500]]);
+  S.nut(1020, 520, '', null, 1);
+  S.gscrew(1020, 500);
   if (now) {
-    S.lead('white', [[974, BOTY], [974, 650]]);
-    S.lead('spare', [[980, BOTY], [980, 660]]);
-    S.lead('ground', [[986, BOTY], [986, 672], [1038, 672], [1038, 540]]);
-    S.cap(974, 650, 'N, capped', ['end', 962, 642]);
-    S.cap(980, 660, 'spare', ['start', 988, 668]);
+    S.lead('white', [[994, BOTY], [994, 652]]);
+    S.lead('spare', [[1000, BOTY], [1000, 664]]);
+    S.lead('ground', [[1006, BOTY], [1006, 640], [1020, 640]]);
+    S.cap(994, 652, 'N, capped', ['end', 978, 644]);
+    S.cap(1000, 664, 'spare', ['start', 1008, 676]);
   }
   return S.scene();
 }

@@ -1,6 +1,8 @@
 # threeways
 
-Reference diagrams for 3-way and 4-way switch wiring. Eight layouts, using 14/2 and 14/3 only. The layouts with power and the light both at switch 1 have a pre-2011 vs current NEC era toggle. Grounds are hidden by default.
+Reference diagrams for 3-way and 4-way switch wiring. Eight power-and-switch layouts, using 14/2 and 14/3 only. The cable choice (current code or pre-2011 NEC) is enabled where the two diagrams differ: power at the light. Grounds are hidden by default.
+
+`robots.txt` is not in this project. A crawler only reads `robots.txt` from the host root (`https://tradesapps.github.io/robots.txt`), and a project site under `/threeways/` cannot publish that file. `apps/sitemap.xml` lists the page. An IndexNow key file is `apps/<key>.txt`.
 
 https://tradesapps.github.io/threeways/
 
@@ -18,11 +20,11 @@ Layout keys:
 | Layout | Key |
 | --- | --- |
 | 1 | `two-sw1` |
-| 2 | `two-lightMid` |
-| 3 | `two-lightEnd` |
+| 2 | `two-lightMid-old`, `two-lightMid-now` |
+| 3 | `two-lightEnd-old`, `two-lightEnd-now` |
 | 4 | `four-sw1` |
-| 5 | `four-lightMid` |
-| 6 | `four-lightEnd` |
+| 5 | `four-lightMid-old`, `four-lightMid-now` |
+| 6 | `four-lightEnd-old`, `four-lightEnd-now` |
 | 7 | `two-sw1Light-old`, `two-sw1Light-now` |
 | 8 | `four-sw1Light-old`, `four-sw1Light-now` |
 
@@ -30,7 +32,7 @@ Layout keys:
 
 ## Known issues
 
-With grounds hidden, every view has zero crossings. With grounds shown, layouts 1–6 and the pre-2011 views of layouts 7 and 8 also have zero crossings. The layout 7 current-code view has 4 crossings, and the layout 8 current-code view has 4 crossings.
+`node src/chk.mjs` prints a crossing count for every `scenes/scene-*.json`, with grounds shown and with grounds hidden. With grounds hidden, every view is zero except `four-sw1Light-now` (1). With grounds shown, the non-zero views are `two-lightMid-now` (1), `four-lightMid-now` (1), `two-lightEnd-now` (2), `four-lightEnd-now` (2), `two-sw1Light-now` (4), and `four-sw1Light-now` (6). The page shows the single-14/3 geometry for layouts 7 and 8, because Switch 1 already has the grounded conductor and NEC 404.2(C) requires it at only one location when the room is visible from the switches.
 
 ## Live page
 
