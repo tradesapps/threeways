@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light;
+  --ink: #143044;
+  --muted: #3d5a70;
+  --line: #c5d4e0;
+  --bg: #f7f5f1;
+  --card: #fff;
+  --warn: #7a4b00;
+  --warn-bg: #fff6e8;
+  --accent: #1d6a96;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+header, main {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+header { padding: 24px 0 8px; }
+
+h1 { font-size: 1.75rem; margin: 8px 0 0; }
+
+h2 { font-size: 1.25rem; margin: 0 0 8px; }
+
+.pointer {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: 8px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-end;
+  margin: 16px 0;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+legend {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+label.choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 12px 4px 0;
+  cursor: pointer;
+}
+
+.diagram {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: auto;
+}
+
+.diagram svg { display: block; width: 100%; height: auto; }
+
+.props {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.props div { display: grid; grid-template-columns: 12rem 1fr; gap: 8px; }
+.props dt { color: var(--muted); }
+
+.callout, .safety {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+section { margin: 28px 0; }
+
+ol.steps { padding-left: 1.2rem; }
+ol.steps li { margin: 8px 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+}
+
+th, td {
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+th { color: var(--muted); font-weight: 600; }
+
+.caption { color: var(--muted); font-size: 0.9rem; }
+
+ul { padding-left: 1.2rem; }
+ul li { margin: 8px 0; }
+
+a { color: var(--accent); }
+
+footer {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto 32px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .props div { grid-template-columns: 1fr; gap: 0; }
+}

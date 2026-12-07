@@ -1,31 +1,69 @@
-// Layout 5: power at the light; Switch 1 -> 4-way (under) -> light (straight up) ; light -> Switch 2
-import { Scene, sw3, sw4, light } from './geom.mjs';
-import { lightEndLight } from './lay-two-lightEnd.mjs';
-import { L_HOT, lightMidNuts } from './lay-two-lightMid.mjs';
+// Layout 5: power at the light, 4-way in the traveler run, light between the 3-ways
+import { Scene, sw3, sw4, light, TOPY, BOTY, LTY, LRX, W2, W3 } from './geom.mjs';
+
 export default function () {
   const S = new Scene('four-lightMid');
-  S.addEl(sw3('S1', 'Switch 1', '3-way')); S.addEl(sw4('F', '4-way', '')); S.addEl(sw3('S2', 'Switch 2', '3-way')); S.addEl(light());
-  lightEndLight(S, true);
-  // light -> 4-way, straight down: 588 B, 596 G, 604 red, 612 wt
-  S.cable('c3', ['black', 'ground', 'red', 'wt'], [[600, 240], [600, 380]], '14/3', ['end', 582, 330]);
-  S.wire('c3', 'black', L_HOT.black, [[588, 400], [568, 400], [568, 650], [640, 650]]);
-  S.wire('c3', 'ground', L_HOT.ground, [[596, 410], [576, 410], [576, 630], [640, 630]]);
-  S.wire('c3', 'red', L_HOT.red, [[604, 420], [584, 420], [584, 560], [608, 560]]);
-  S.wire('c3', 'wt', L_HOT.wt, [[612, 430], [592, 430], [592, 520], [608, 520]]);
-  // Switch 1 -> 4-way under: S1 280 wt, 288 red, 296 G, 304 B -> F 696 wt, 688 red, 680 G, 672 B
-  S.cable('c2', ['wt', 'red', 'ground', 'black'], [[292, 700], [292, 768], [684, 768], [684, 700]], '14/3', ['middle', 488, 804]);
-  S.wire('c2', 'black', [[240, 480], [240, 450], [304, 450]], [[672, 650], [640, 650]]);
-  S.wire('c2', 'ground', [[272, 540], [296, 540]], [[680, 630], [640, 630]]);
-  S.wire('c2', 'red', [[256, 600], [256, 630], [288, 630]], [[688, 560], [672, 560]]);
-  S.wire('c2', 'wt', [[224, 600], [224, 650], [280, 650]], [[696, 520], [672, 520]]);
-  S.cable('c4', ['wt', 'red', 'ground', 'black'], [[680, 240], [680, 300], [1028, 300], [1028, 380]], '14/3 to Switch 2', ['middle', 854, 282]);
-  S.wire('c4', 'black', [[700, 184], [692, 184]], [[1040, 480]]);
-  S.wire('c4', 'ground', [[684, 170]], [[1032, 460], [1016, 460], [1016, 480]]);
-  S.wire('c4', 'red', [[640, 190], [676, 190]], [[1024, 440], [992, 440], [992, 630], [1024, 630], [1024, 600]]);
-  S.wire('c4', 'wt', [[640, 214], [668, 214]], [[1016, 430], [984, 430], [984, 650], [1056, 650], [1056, 600]]);
-  lightMidNuts(S);
-  S.nut(640, 650, 'SW hot through', ['middle', 640, 690]);
-  S.nut(640, 630, '', null, 1); S.extra('ground', [[640, 630], [640, 612]], 1); S.gscrew(640, 612);
-  S.gscrew(272, 540); S.gscrew(1016, 480);
+  S.addEl(sw3('S1', 'Switch 1', '3-way'));
+  S.addEl(sw4('F', '4-way', ''));
+  S.addEl(sw3('S2', 'Switch 2', '3-way'));
+  S.addEl(light());
+
+  S.sheath([[1280, 148], [LRX, 148]], 'From breaker (15 A)', ['end', 1268, 132], W2);
+  // 4-way drop on the left of the gap; Switch 2 cable leaves to the right of that drop so the sheaths do not cross.
+  S.sheath([[620, LTY], [620, TOPY]], '14/3', ['start', 632, 300], W3);
+  S.sheath([[700, LTY], [700, 260], [1040, 260], [1040, TOPY]], '14/3 to Switch 2', ['middle', 870, 248], W3);
+  S.sheath([[240, BOTY], [240, 800], [590, 800], [590, BOTY]], '14/3', ['middle', 400, 824], W3);
+
+  // Light. x=620 cable is the switched return (lamp hot). x=700 cable is always-hot to Switch 2.
+  // Same peel as layout 2: hot turns above the ground run; travelers turn closer to the sheath.
+  S.lead('black', [[611, LTY], [611, 150], [616, 150], [616, 132]]);
+  S.lead('ground', [[617, LTY], [617, 166], [640, 166]]);
+  S.lead('red', [[623, LTY], [623, 186], [650, 186]]);
+  S.lead('wt', [[629, LTY], [629, 198], [650, 198]], 'red');
+  S.lead('wt', [[691, LTY], [691, 198], [650, 198]], 'red');
+  S.lead('red', [[697, LTY], [697, 186], [650, 186]]);
+  S.lead('ground', [[703, LTY], [703, 166], [640, 166]]);
+  S.lead('black', [[709, LTY], [709, 174], [730, 174]]);
+  S.nut(650, 186, '', null);
+  S.nut(650, 198, 'travelers', ['start', 658, 194]);
+  S.nut(640, 166, '', null, 1);
+  S.lead('ground', [[640, 166], [640, 132]]);
+  S.gscrew(640, 132);
+  S.lead('white', [[LRX, 140], [664, 140], [664, 132]]);
+  S.lead('ground', [[LRX, 148], [720, 148], [720, 166], [703, 166]]);
+  S.lead('black', [[LRX, 158], [730, 158], [730, 174]]);
+  S.nut(730, 174, 'line', ['start', 738, 170]);
+
+  // Switch 1 from the bottom 14/3: black common (switched return), red + taped white travelers, ground.
+  // Outer conductors leave along the walls; the two travelers peel short of the screws.
+  S.lead('ground', [[231, BOTY], [186, BOTY], [186, 540], [208, 540]]);
+  S.lead('red', [[237, BOTY], [237, 624], [224, 624], [224, 600]]);
+  S.lead('black', [[243, BOTY], [243, 470], [240, 470], [240, 480]]);
+  S.lead('wt', [[249, BOTY], [292, BOTY], [292, 612], [256, 612], [256, 600]], 'red');
+  S.gscrew(208, 540);
+
+  // 4-way. Bottom cable (Switch 1) lands on pair A. Top cable (light) lands on pair B.
+  // The through-black and the ground approach the nuts on different rows so the two cables do not overlap.
+  S.lead('wt', [[581, BOTY], [581, 520], [608, 520]], 'red');
+  S.lead('red', [[587, BOTY], [587, 560], [608, 560]]);
+  S.lead('ground', [[593, BOTY], [593, 636], [640, 636]]);
+  S.lead('black', [[599, BOTY], [599, 656], [640, 656]]);
+  // Top cable: ground peels above the through-black, which runs the right wall past both nuts.
+  S.lead('ground', [[611, TOPY], [611, 620], [640, 620], [640, 614]]);
+  S.lead('red', [[617, TOPY], [617, 540], [672, 540], [672, 560]]);
+  S.lead('wt', [[623, TOPY], [623, 500], [672, 500], [672, 520]], 'red');
+  S.lead('black', [[629, TOPY], [629, 430], [700, 430], [700, 664], [640, 664]]);
+  S.lead('black', [[640, 664], [640, 656]]);
+  S.lead('ground', [[640, 636], [640, 620]]);
+  S.nut(640, 656, 'SW hot through', ['middle', 640, 674]);
+  S.nut(640, 636, '', null, 1);
+  S.gscrew(640, 614);
+
+  // Switch 2 from above: black common is always-hot
+  S.lead('red', [[1030, TOPY], [988, TOPY], [988, 620], [1024, 620], [1024, 600]], 'red');
+  S.lead('ground', [[1038, TOPY], [1038, 540], [1008, 540]]);
+  S.lead('black', [[1046, TOPY], [1046, 470], [1040, 470], [1040, 480]]);
+  S.lead('wt', [[1054, TOPY], [1092, TOPY], [1092, 620], [1056, 620], [1056, 600]], 'red');
+  S.gscrew(1008, 540);
   return S.scene();
 }

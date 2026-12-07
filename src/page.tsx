@@ -525,12 +525,12 @@ function getLayout(switches: Switches, power: PowerAt, era: Era): LayoutInfo {
     {
       title: "Light",
       detail:
-        "The 14/2 from the breaker enters the ceiling box from the right. Its black is nutted to the red-taped white of the 14/2 that runs to Switch 1 (the always-hot supply to Switch 1). Its white goes only to the silver screw, so the neutral stays in this box. The black of the 14/2 to Switch 1 (the switched return) goes to the brass screw. Grounds nutted, with a pigtail to the fixture ground.",
+        "The 14/2 from the breaker enters the ceiling box from the right. Its black is nutted to the black-taped white of the 14/2 that runs to Switch 1 (the always-hot supply to Switch 1). Its white goes only to the silver screw, so the neutral stays in this box. The black of the 14/2 to Switch 1 (the switched return) goes to the brass screw. Grounds nutted, with a pigtail to the fixture ground.",
     },
     {
       title: "Switch 1",
       detail:
-        "The red-taped white of the 14/2 lands on the common (top, always hot). The 14/3 red and red-taped white land on the traveler screws (bottom). The 14/2 black is nutted to the 14/3 black (the switched return passing through this box, not on the switch). There is no neutral in this box. Grounds as usual.",
+        "The black-taped white of the 14/2 lands on the common (top, always hot). The 14/3 red and red-taped white land on the traveler screws (bottom). The 14/2 black is nutted to the 14/3 black (the switched return passing through this box, not on the switch). There is no neutral in this box. Grounds as usual.",
     },
     ...(four
       ? [
@@ -554,18 +554,18 @@ function getLayout(switches: Switches, power: PowerAt, era: Era): LayoutInfo {
     order: four ? "Breaker — Light — Switch 1 — 4-way — Switch 2" : "Breaker — Light — Switch 1 — Switch 2",
     satisfies404: false,
     remark:
-      "Yes. In the 14/2 to Switch 1 the white is the always-hot supply to the switch; in each 14/3 the white is a traveler. All are re-marked with red tape (NEC 200.7(C)). Per 200.7(C)(1) none is a switched return: the return is the black in the 14/2 and the black in the 14/3. There is no spare white left as a neutral in the switch boxes.",
+      "Yes. In the 14/2 to Switch 1 the white is the always-hot supply to the switch and is re-marked with black tape. In each 14/3 the white is a traveler and is re-marked with red tape (NEC 200.7(C)). Per 200.7(C)(1) none is a switched return: the return is the black in the 14/2 and the black in the 14/3. There is no spare white left as a neutral in the switch boxes.",
     steps,
     cables: four
       ? [
           ["Breaker to light", "14/2 with ground (12/2 on 20 A)", "Black line, white neutral, bare ground"],
-          ["Light to Switch 1", "14/2 (or 12/2)", "White always-hot supply (re-marked with red tape), black switched return, bare ground"],
+          ["Light to Switch 1", "14/2 (or 12/2)", "White always-hot supply (re-marked with black tape), black switched return, bare ground"],
           ["Switch 1 to 4-way", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
           ["4-way to Switch 2", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
         ]
       : [
           ["Breaker to light", "14/2 with ground (12/2 on 20 A)", "Black line, white neutral, bare ground"],
-          ["Light to Switch 1", "14/2 (or 12/2)", "White always-hot supply (re-marked with red tape), black switched return, bare ground"],
+          ["Light to Switch 1", "14/2 (or 12/2)", "White always-hot supply (re-marked with black tape), black switched return, bare ground"],
           ["Switch 1 to Switch 2", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
         ],
   };
@@ -674,7 +674,7 @@ export default function App() {
             items={[
               "NEC 404.2(C) requires a grounded conductor (neutral) at lighting-control switch locations. It was added in the 2011 NEC; the 2011 text had exceptions for raceways and for cable runs with accessible framing cavities. Washington went from the 2008 NEC straight to the 2014 NEC, effective July 1, 2014 (L&I rule WSR 14-11-075, WAC 296-46B-010), so the rule applies in Washington from that date. Check WAC 296-46B-010 for the edition currently in force.",
               "The layouts where power enters Switch 1 and the light is at the end of the run provide a true neutral in every switch box and are the ones to use for new work when the feed can enter at the first switch. The layouts where power and the light are both at Switch 1 can add a 14/2 neutral cable (current code, with the debate shown in its warning) or use a single 14/3 (pre-2011 only, not for new work). The four power-at-the-light layouts leave at least one switch box without a neutral.",
-              "NEC 200.7(C): a white or gray conductor in a cable that is used as an ungrounded (hot) conductor must be re-identified, usually with red or black tape or marker, at every termination where it is visible. Do not re-mark it white, gray, or green. NEC 200.7(C)(1): in a cable used for single-pole, 3-way, or 4-way switching, a re-marked white may be the supply to the switch but must not be used as the return from the switch to the switched outlet. On this page a re-marked white (shown with red tape) is only an always-hot supply or a traveler; the switched return is always a black conductor.",
+              "NEC 200.7(C): a white or gray conductor in a cable that is used as an ungrounded (hot) conductor must be re-identified, usually with red or black tape or marker, at every termination where it is visible. Do not re-mark it white, gray, or green. NEC 200.7(C)(1): in a cable used for single-pole, 3-way, or 4-way switching, a re-marked white may be the supply to the switch but must not be used as the return from the switch to the switched outlet. On this page a re-marked white used as an always-hot supply is shown with black tape, and a re-marked white used as a traveler is shown with red tape. The switched return is always a black conductor.",
               "NEC 404.9(B): snap switches must be grounded. Splice every equipment grounding conductor in the box, pigtail to the green screw on each switch, and bond a metal box. Grounds are required even when the diagram toggle hides them.",
               "Sources for the adoption dates: https://lawfilesext.leg.wa.gov/law/wsr/2014/11/14-11-075.htm (Washington adopts the 2014 NEC, effective July 1, 2014) and https://www.mikeholt.com/documents/freestuff/Top_6_2011_Code_Changes_PDF_Typeset_5.pdf (404.2(C) new in the 2011 NEC).",
             ]}
