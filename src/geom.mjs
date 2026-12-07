@@ -14,6 +14,11 @@ export const LTY = LT.y + LT.h - IN; // sheath mouth inside the light, from belo
 export const LRX = LT.x + LT.w - IN; // sheath mouth inside the light, from the right
 export const W2 = 16;
 export const W3 = 22;
+// Every feed enters the left edge at y=300 with the same label. When the fed box
+// is not the leftmost switch, the cable jogs down the left margin and runs under
+// the boxes, then up into the light's right side.
+export const FEED_LAB = ['start', 12, 282];
+export const FEED_LIGHT = [[0, 300], [36, 300], [36, 940], [1220, 940], [1220, 148], [732, 148]];
 
 const r1 = (n) => Math.round(n * 10) / 10;
 export const dstr = (pts) => dedupe(pts).map((p, i) => (i ? 'L' : 'M') + r1(p[0]) + ' ' + r1(p[1])).join('');

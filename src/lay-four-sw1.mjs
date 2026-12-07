@@ -25,7 +25,7 @@ export default function () {
   const b = spread(240, BOTY, 'v', 4);
   S.lead('white', [b[0], [186, b[0][1]], [186, 448]]);
   S.lead('red', [b[1], [b[1][0], 624], [224, 624], [224, 600]]);
-  S.lead('black', [b[2], [b[2][0], 612], [256, 612], [256, 600]]);
+  S.lead('black', [b[2], [b[2][0], 636], [256, 636], [256, 600]], 'red');
   S.lead('ground', [b[3], [294, b[3][1]], [294, 520]]);
 
   // 4-way. Left cable on pair A, right cable on pair B. Neutrals and grounds splice through.

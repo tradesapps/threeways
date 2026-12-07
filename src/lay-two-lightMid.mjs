@@ -1,14 +1,15 @@
 // Layout 2: power at the light, light between the switches
-import { Scene, sw3, light, spread, TOPY, BOTY, LTY, LRX, W2, W3 } from './geom.mjs';
+import { Scene, sw3, light, spread, TOPY, BOTY, LTY, W2, W3, FEED_LIGHT, FEED_LAB } from './geom.mjs';
 
-export default function (era = 'old') {
+export default function (era = 'old', scope = 'all') {
   const now = era === 'now';
-  const S = new Scene('two-lightMid-' + era);
+  const all = scope !== 'one';
+  const S = new Scene('two-lightMid-' + (now ? 'now-' + (all ? 'all' : 'one') : 'old'));
   S.addEl(sw3('S1', 'Switch 1', '3-way'));
   S.addEl(sw3('S2', 'Switch 2', '3-way'));
   S.addEl(light());
 
-  S.sheath([[1280, 148], [LRX, 148]], 'From breaker (15 A)', ['end', 1268, 132], W2);
+  S.sheath(FEED_LIGHT, 'From breaker (15 A)', FEED_LAB, W2);
   S.sheath([[600, LTY], [600, 300], [240, 300], [240, TOPY]], '14/3 to Switch 1', ['middle', 420, 284], W3);
   S.sheath([[680, LTY], [680, 300], [1040, 300], [1040, TOPY]], '14/3 to Switch 2', ['middle', 860, 284], W3);
 
@@ -48,11 +49,10 @@ export default function (era = 'old') {
   S.lead('wt', [[1054, TOPY], [1092, TOPY], [1092, 620], [1056, 620], [1056, 600]], 'red');
   S.gscrew(1008, 540);
 
-  // Current code: one 14/2 brings the grounded conductor to Switch 1 only.
   if (now) {
-    S.sheath([[540, LTY], [540, 270], [140, 270], [140, 780], [175, 780], [175, BOTY]], '14/2 neutral', ['start', 148, 258], W2);
+    S.sheath([[540, LTY], [540, 250], [140, 250], [140, 880], [175, 880], [175, BOTY]], '14/2 neutral', ['start', 118, 234], W2);
     S.lead('spare', [[534, LTY], [534, 96]]);
-    S.lead('ground', [[540, LTY], [540, 116], [683, 116], [683, 166]]);
+    S.lead('ground', [[540, LTY], [540, 116], [620, 116], [620, 166], [597, 166]]);
     S.lead('white', [[546, LTY], [546, 128], [664, 128], [664, 140]]);
     S.cap(534, 96, 'spare', ['end', 522, 88]);
     S.lead('white', [[169, BOTY], [169, 640]]);
@@ -60,6 +60,18 @@ export default function (era = 'old') {
     S.lead('ground', [[181, BOTY], [181, 630], [250, 630], [250, 550], [208, 550], [208, 540]]);
     S.cap(169, 640, 'N, capped', ['end', 156, 632]);
     S.cap(175, 652, 'spare', ['start', 183, 644]);
+    if (all) {
+      S.sheath([[748, LTY], [748, 248], [1160, 248], [1160, 800], [1100, 800], [1100, BOTY]], '14/2 neutral', ['middle', 960, 784], W2);
+      S.lead('white', [[742, LTY], [742, 152], [664, 152], [664, 140]]);
+      S.lead('ground', [[748, LTY], [748, 200]]);
+      S.lead('spare', [[754, LTY], [754, 204]]);
+      S.cap(754, 204, 'spare', ['start', 762, 196]);
+      S.lead('white', [[1094, BOTY], [1094, 640]]);
+      S.lead('spare', [[1100, BOTY], [1100, 652]]);
+      S.lead('ground', [[1106, BOTY], [1106, 640], [1008, 640], [1008, 540]]);
+      S.cap(1094, 640, 'N, capped', ['end', 1080, 632]);
+      S.cap(1100, 652, 'spare', ['start', 1108, 644]);
+    }
   }
   return S.scene();
 }

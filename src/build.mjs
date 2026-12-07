@@ -5,14 +5,18 @@ import { toSvg } from './render3.mjs';
 export const ALL = [
   'two-sw1',
   'two-lightMid-old',
-  'two-lightMid-now',
+  'two-lightMid-now-one',
+  'two-lightMid-now-all',
   'two-lightEnd-old',
-  'two-lightEnd-now',
+  'two-lightEnd-now-one',
+  'two-lightEnd-now-all',
   'four-sw1',
   'four-lightMid-old',
-  'four-lightMid-now',
+  'four-lightMid-now-one',
+  'four-lightMid-now-all',
   'four-lightEnd-old',
-  'four-lightEnd-now',
+  'four-lightEnd-now-one',
+  'four-lightEnd-now-all',
   'two-sw1Light-old',
   'two-sw1Light-now',
   'four-sw1Light-old',
@@ -26,9 +30,10 @@ fs.mkdirSync('scenes', { recursive: true });
 fs.mkdirSync('dist', { recursive: true });
 
 for (const k of list) {
-  const mod = await import(`./lay-${k.replace(/-(now|old)$/, '')}.mjs?${Date.now()}`);
-  const era = (k.match(/-(now|old)$/) || [])[1];
-  const sc = mod.default(era);
+  const m = k.match(/^(.*)-(old|now)(?:-(one|all))?$/);
+  const file = m ? m[1] : k;
+  const mod = await import(`./lay-${file}.mjs?${Date.now()}`);
+  const sc = mod.default(m ? m[2] : undefined, m ? m[3] : undefined);
   scenes[k] = sc;
   fs.writeFileSync(path.join('scenes', `scene-${k}.json`), JSON.stringify(sc));
   fs.writeFileSync(path.join('dist', `v3-${k}.svg`), toSvg(sc, false));

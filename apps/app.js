@@ -7,11 +7,12 @@ const BRK = {
     "A 15 A breaker feeds the circuit with 14/2 (12-gauge and a 20 A breaker if you use 12/2). Black to the breaker, white to the neutral bar, bare to the ground bar. Always switch the breaker off before opening any box.",
 };
 
-function layout(switches, power, era) {
+function layout(switches, power, era, neutral = "all") {
   const four = switches === "four";
+  const every = neutral !== "one";
   const fourWord = four ? " with a 4-way" : "";
   if (power === "sw1Light") {
-    const now = false;
+    const now = era === "now";
     const s1 = now
       ? "Both 14/2 cables meet here. The breaker black lands on the common (dark screw, top of the switch). The 14/3 red and the white re-marked with red tape land on the two traveler screws (bottom). The 14/3 black (the switched return from Switch 2) is nutted to the black of the 14/2 going to the light. The breaker white, the white of the 14/2 to the light and the white of the neutral 14/2 are nutted together (neutral). The black of the neutral 14/2 is capped as a spare. Grounds are nutted; pigtail to the green screw and to the box if it is metal."
       : "Both 14/2 cables meet here. The breaker black lands on the common (dark screw, top of the switch). The 14/3 red and the white re-marked with red tape land on the two traveler screws (bottom). The 14/3 black (the switched return from Switch 2) is nutted to the black of the 14/2 going to the light. The breaker white is nutted to the white of the 14/2 going to the light (neutral to the lamp only). Grounds are nutted; pigtail to the green screw and to the box if it is metal.";
@@ -58,7 +59,7 @@ function layout(switches, power, era) {
     };
   }
   if (power === "sw1") {
-    const n3 = "Black T1, red T2, white neutral, bare ground";
+    const n3 = "Red T1, black T2 (red tape at Switch 1), white neutral, bare ground";
     return {
       title: four ? "Power at Switch 1, 4-way in the middle, light at the end" : "Power at Switch 1, light at the end",
       order: four ? "Breaker — Switch 1 — 4-way — Switch 2 — Light" : "Breaker — Switch 1 — Switch 2 — Light",
@@ -69,7 +70,7 @@ function layout(switches, power, era) {
         {
           title: "Switch 1",
           detail:
-            "The 14/2 from the breaker drops in from above. Its black lands on the common (dark screw, top of the switch). The 14/3 black and red land on the two traveler screws (bottom). The breaker white and the 14/3 white are nutted together (neutral, not on the switch). Grounds are nutted; pigtail to the green screw and to the box if it is metal.",
+            "The 14/2 from the breaker drops in from above. Its black lands on the common (dark screw, top of the switch). The 14/3 red lands on T1 and the 14/3 black lands on T2 (bottom). The black on T2 gets a band of red tape so it is not read as the always-hot. The breaker white and the 14/3 white are nutted together (neutral, not on the switch). Grounds are nutted; pigtail to the green screw and to the box if it is metal.",
         },
         ...(four
           ? [
@@ -101,7 +102,6 @@ function layout(switches, power, era) {
   }
   if (power === "lightMid") {
     const now = era === "now";
-    const neutralBox = four ? "Switch 2" : "Switch 1";
     return {
       title: four
         ? "Power at the light, light between the 3-ways, 4-way in the traveler run"
@@ -110,7 +110,7 @@ function layout(switches, power, era) {
         ? "Breaker — Light; Switch 1 — 4-way — Light — Switch 2"
         : "Breaker — Light; Light — Switch 1 and Light — Switch 2",
       remark: now
-        ? `Yes. The white in each 14/3 is a traveler and is re-marked with red tape at both ends (NEC 200.7(C)). Per 200.7(C)(1) it is a traveler, never a switched return. The added 14/2 white is a real neutral and is not re-marked; it lands only in ${neutralBox}.`
+        ? "Yes. The white in each 14/3 is a traveler and is re-marked with red tape at both ends (NEC 200.7(C)). Per 200.7(C)(1) it is a traveler, never a switched return. The added 14/2 white is a real neutral and is not re-marked."
         : "Yes. The white in each 14/3 is a traveler and is re-marked with red tape at both ends (NEC 200.7(C)). Per 200.7(C)(1) it is a traveler, never a switched return; the return from Switch 2 is the 14/3 black. There is no spare white left as a neutral in the switch boxes.",
       warn: null,
       steps: [
@@ -125,7 +125,7 @@ function layout(switches, power, era) {
           title: "Switch 1",
           detail:
             "14/3 black on the common (top; it carries the switched return back to the light). Red and the red-taped white on the traveler screws (bottom). " +
-            (now && !four
+            (now && (!four || every)
               ? "A 14/2 from the light also enters the bottom of this box: its white is capped as the grounded conductor, its black is capped as a spare, and its bare joins the ground. "
               : "There is no neutral in this box. ") +
             "Ground pigtail to the green screw.",
@@ -135,7 +135,11 @@ function layout(switches, power, era) {
               {
                 title: "4-way",
                 detail:
-                  "On the Switch 1 side, 14/3 red and the red-taped white land on one traveler pair (A); on the light side they land on the other pair (B). The two blacks (the switched return) are nutted through and do not land on the 4-way. There is no neutral in this box. Follow the pairing diagram on the device.",
+                  "On the Switch 1 side, 14/3 red and the red-taped white land on one traveler pair (A); on the light side they land on the other pair (B). The two blacks (the switched return) are nutted through and do not land on the 4-way. " +
+                  (now && every
+                    ? "A 14/2 from Switch 1 also enters this box: its white is capped as the grounded conductor and its black is capped as a spare. "
+                    : "There is no neutral in this box. ") +
+                  "Follow the pairing diagram on the device.",
               },
             ]
           : []),
@@ -143,7 +147,7 @@ function layout(switches, power, era) {
           title: "Switch 2",
           detail:
             "14/3 black on the common (top, always hot from the light box). Red and the red-taped white on the traveler screws (bottom). " +
-            (now && four
+            (now && (four || every)
               ? "A 14/2 from the light also enters the bottom of this box: its white is capped as the grounded conductor, its black is capped as a spare, and its bare joins the ground. "
               : "There is no neutral in this box. ") +
             "Ground as above.",
@@ -156,7 +160,15 @@ function layout(switches, power, era) {
             ["4-way to light", "14/3 (or 12/3)", "Black always hot, red T1, white T2 (re-marked with red tape), bare ground"],
             ["Light to Switch 2", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
             ...(now
-              ? [["Light to Switch 2 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"]]
+              ? [
+                  ["Light to Switch 2 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                  ...(every
+                    ? [
+                        ["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                        ["Switch 1 to 4-way (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                      ]
+                    : []),
+                ]
               : []),
           ]
         : [
@@ -164,7 +176,12 @@ function layout(switches, power, era) {
             ["Light to Switch 1", "14/3 (or 12/3)", "Black always hot, red T1, white T2 (re-marked with red tape), bare ground"],
             ["Light to Switch 2", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
             ...(now
-              ? [["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"]]
+              ? [
+                  ["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                  ...(every
+                    ? [["Light to Switch 2 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"]]
+                    : []),
+                ]
               : []),
           ],
     };
@@ -200,14 +217,22 @@ function layout(switches, power, era) {
             {
               title: "4-way",
               detail:
-                "Incoming 14/3 red and red-taped white on one traveler pair (A), outgoing 14/3 red and red-taped white on the other pair (B). The two blacks (the switched return) are spliced black-to-black and do not land on the 4-way. There is no neutral in this box. Follow the pairing diagram on the device.",
+                "Incoming 14/3 red and red-taped white on one traveler pair (A), outgoing 14/3 red and red-taped white on the other pair (B). The two blacks (the switched return) are spliced black-to-black and do not land on the 4-way. " +
+                (now && every
+                  ? "A 14/2 from the light also enters the bottom of this box: its white is capped as the grounded conductor and its black is capped as a spare. "
+                  : "There is no neutral in this box. ") +
+                "Follow the pairing diagram on the device.",
             },
           ]
         : []),
       {
         title: "Switch 2",
         detail:
-          "14/3 red and red-taped white on the traveler screws (bottom). The 14/3 black on the common (top, the switched return). There is no neutral in this box. Ground as usual.",
+          "14/3 red and red-taped white on the traveler screws (bottom). The 14/3 black on the common (top, the switched return). " +
+            (now && every
+              ? "A 14/2 from the light also enters the bottom of this box: its white is capped as the grounded conductor, its black is capped as a spare, and its bare joins the ground. "
+              : "There is no neutral in this box. ") +
+            "Ground as usual.",
       },
     ],
     cables: four
@@ -217,7 +242,15 @@ function layout(switches, power, era) {
           ["Switch 1 to 4-way", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
           ["4-way to Switch 2", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
           ...(now
-            ? [["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"]]
+            ? [
+                ["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                ...(every
+                  ? [
+                      ["Light to Switch 2 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                      ["Light to 4-way (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                    ]
+                  : []),
+              ]
             : []),
         ]
       : [
@@ -225,23 +258,33 @@ function layout(switches, power, era) {
           ["Light to Switch 1", "14/2 (or 12/2)", "White always-hot supply (re-marked with black tape), black switched return, bare ground"],
           ["Switch 1 to Switch 2", "14/3 (or 12/3)", "Black switched return, red T1, white T2 (re-marked with red tape), bare ground"],
           ...(now
-            ? [["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"]]
+            ? [
+                ["Light to Switch 1 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"],
+                ...(every
+                  ? [["Light to Switch 2 (neutral)", "14/2 (or 12/2)", "White neutral, black capped spare, bare ground"]]
+                  : []),
+              ]
             : []),
         ],
   };
 }
 
-function eraDiffers(power) {
-  return power === "lightMid" || power === "lightEnd";
+function eraOn(power) {
+  return power === "sw1Light" || power === "lightMid" || power === "lightEnd";
 }
 
-function sceneKey(switches, power, era) {
+function neutralOn(power, era) {
+  return (power === "lightMid" || power === "lightEnd") && era === "now";
+}
+
+function sceneKey(switches, power, era, neutral) {
   if (power === "sw1") return `${switches}-sw1`;
-  if (power === "sw1Light") return `${switches}-sw1Light-old`;
-  return `${switches}-${power}-${era}`;
+  if (power === "sw1Light") return `${switches}-sw1Light-${era}`;
+  if (era === "old") return `${switches}-${power}-old`;
+  return `${switches}-${power}-now-${neutral === "one" ? "one" : "all"}`;
 }
 
-function neutralNote(switches, power, era) {
+function neutralNote(switches, power, era, neutral) {
   const four = switches === "four";
   const oneLocation =
     "NEC 404.2(C) requires the grounded conductor at only one of the switch locations when the entire floor area of the room is visible from the single or combined switch locations. A stairway or hallway where the whole area is not visible from those locations still needs it at each location.";
@@ -249,16 +292,70 @@ function neutralNote(switches, power, era) {
     return "Yes. The 14/3 already carries a true white neutral through every switch box, so the pre-2011 cable and current code are the same diagram. " + oneLocation;
   }
   if (power === "sw1Light") {
-    return `Switch 1 already has the grounded conductor from the breaker feed. ${oneLocation} The single 14/3 between the boxes adds no conductors, and that is enough when the room is visible from the switches.`;
+    return era === "now"
+      ? `Switch 1 already has the grounded conductor from the breaker feed. Current code adds a 14/2 so ${four ? "the 4-way and Switch 2" : "Switch 2"} ${four ? "have" : "has"} one too. ${oneLocation}`
+      : `Switch 1 already has the grounded conductor from the breaker feed. This pre-2011 cable leaves ${four ? "the 4-way and Switch 2" : "Switch 2"} without one. ${oneLocation}`;
   }
-  if (era === "now") {
+  if (era === "old") {
+    return "No. This pre-2011 cable leaves no grounded conductor in any switch box. " + oneLocation;
+  }
+  if (neutral === "one") {
     const where = power === "lightMid" && four ? "Switch 2" : "Switch 1";
-    return `Yes, at one switch. A single 14/2 (white neutral, black capped spare, bare ground) runs from the light, where the neutral already is, to ${where} only. The other switch boxes stay on 14/3. ${oneLocation}`;
+    return `Only at ${where}. One 14/2 (white neutral, black capped spare, bare ground) runs from the light to that box. The other boxes stay on the original cable. ${oneLocation}`;
   }
-  return "No. This pre-2011 cable leaves no grounded conductor in any switch box. Current code adds one 14/2 from the light to one switch. " + oneLocation;
+  return four
+    ? "Yes. An added 14/2 brings a capped white neutral to each switch box, including the 4-way. " + oneLocation
+    : "Yes. A 14/2 from the light brings a capped white neutral to each switch box. " + oneLocation;
 }
 
-const state = { switches: "two", power: "sw1", era: "now", grounds: false };
+function loadState() {
+  const q = new URLSearchParams(location.search);
+  let stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem("threeways") || "{}");
+  } catch (e) {
+    stored = {};
+  }
+  const keys = ["switches", "power", "era", "neutral", "grounds"];
+  const urlDriven = keys.some((k) => q.has(k));
+  const src = urlDriven ? Object.fromEntries(q.entries()) : stored;
+  const pick = (k, allowed, fallback) => {
+    const v = src[k] == null || src[k] === "" ? fallback : String(src[k]);
+    return allowed.includes(v) ? v : fallback;
+  };
+  return {
+    switches: pick("switches", ["two", "four"], "two"),
+    power: pick("power", ["sw1", "sw1Light", "lightMid", "lightEnd"], "sw1"),
+    era: pick("era", ["now", "old"], "now"),
+    neutral: pick("neutral", ["one", "all"], "all"),
+    grounds: String(src.grounds == null ? "false" : src.grounds) === "true",
+  };
+}
+
+const state = loadState();
+
+function warningText(power, era, neutral) {
+  if (power === "sw1") return "";
+  if (era === "old") return "Pre-2011 wiring. No neutral at the switch, which new work needs per 404.2(C).";
+  if (neutralOn(power, era) && neutral === "one") {
+    return "Relies on the 404.2(C) exception (whole room visible from the switches). Some inspectors reject it.";
+  }
+  return "Extra 14/2 for the neutral runs in a second cable (NEC 300.3(B)).";
+}
+
+function persist() {
+  try {
+    localStorage.setItem("threeways", JSON.stringify(state));
+  } catch (e) {}
+  const q = new URLSearchParams();
+  if (state.switches !== "two") q.set("switches", state.switches);
+  if (state.power !== "sw1") q.set("power", state.power);
+  if (state.era !== "now") q.set("era", state.era);
+  if (state.neutral !== "all") q.set("neutral", state.neutral);
+  if (state.grounds) q.set("grounds", "true");
+  const s = q.toString();
+  history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash);
+}
 
 function el(tag, attrs, children) {
   const node = document.createElement(tag);
@@ -273,9 +370,9 @@ function el(tag, attrs, children) {
   return node;
 }
 
-function radios(name, label, options, value, onChange, disabled) {
-  const inputs = options.map((opt) =>
-    el("label", { class: "choice" }, [
+function radios(name, label, options, value, onChange, disabled, fieldClass) {
+  const inputs = options.map((opt) => {
+    const bits = [
       el("input", {
         type: "radio",
         name,
@@ -287,21 +384,35 @@ function radios(name, label, options, value, onChange, disabled) {
         },
       }),
       opt.label,
-    ]),
-  );
-  return el("fieldset", disabled ? { class: "is-disabled", disabled: "disabled" } : {}, [
+    ];
+    if (opt.hint) bits.push(el("span", { class: "less" }, [opt.hint]));
+    return el("label", { class: "choice" }, bits);
+  });
+  const cls = [fieldClass || "", disabled ? "is-disabled" : ""].filter(Boolean).join(" ");
+  return el("fieldset", cls ? { class: cls, ...(disabled ? { disabled: "disabled" } : {}) } : {}, [
     el("legend", {}, [label]),
     ...inputs,
   ]);
 }
 
+function warnLine(text) {
+  const p = el("p", { class: "warn-line" });
+  p.innerHTML =
+    '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 15 14H1L8 1.2z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 6v4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="12.1" r="0.8" fill="currentColor"/></svg><span></span>';
+  p.querySelector("span").textContent = text;
+  return p;
+}
+
 function render() {
-  const info = layout(state.switches, state.power, state.era);
-  const key = sceneKey(state.switches, state.power, state.era);
+  persist();
+  const era = eraOn(state.power) ? state.era : "now";
+  const neutral = neutralOn(state.power, era) ? state.neutral : "all";
+  const info = layout(state.switches, state.power, era, neutral);
+  const key = sceneKey(state.switches, state.power, era, neutral);
   const scene = window.SCENES && window.SCENES[key];
-  const four = state.switches === "four";
   const app = document.getElementById("app");
   app.replaceChildren();
+  const showLess = state.power !== "sw1" && era === "now";
 
   const switches = radios(
     "switches",
@@ -335,7 +446,7 @@ function render() {
       "power",
       "Where power enters",
       [
-        { value: "sw1", label: "At switch 1, light at the end" },
+        { value: "sw1", label: "At switch 1, light at the end", hint: showLess ? "← less wire" : "" },
         { value: "sw1Light", label: "Power and light both at switch 1" },
         { value: "lightMid", label: "At the light, light between the switches" },
         { value: "lightEnd", label: "At the light, light at the end of the run" },
@@ -343,9 +454,10 @@ function render() {
       state.power,
       (v) => {
         state.power = v;
-        if (!eraDiffers(v)) state.era = "now";
         render();
       },
+      false,
+      "where",
     ),
     radios(
       "era",
@@ -354,12 +466,26 @@ function render() {
         { value: "now", label: "Current code" },
         { value: "old", label: "Pre-2011 NEC" },
       ],
-      state.era,
+      era,
       (v) => {
         state.era = v;
         render();
       },
-      !eraDiffers(state.power),
+      !eraOn(state.power),
+    ),
+    radios(
+      "neutral",
+      "Neutral at the switch boxes",
+      [
+        { value: "all", label: "Neutral at every switch box" },
+        { value: "one", label: "Neutral at one switch box" },
+      ],
+      neutral,
+      (v) => {
+        state.neutral = v;
+        render();
+      },
+      !neutralOn(state.power, era),
     ),
   ]);
 
@@ -370,28 +496,21 @@ function render() {
   const props = el("dl", { class: "props" }, [
     row("Layout", info.title),
     row("Cable chain", info.order),
-    row("Neutral at switch boxes", neutralNote(state.switches, state.power, state.era)),
+    row("Neutral at switch boxes", neutralNote(state.switches, state.power, era, neutral)),
     row("White used as hot", info.remark),
   ]);
 
-  app.append(controls, el("h2", {}, [info.title]), diagram, props);
-
-  if (info.warn === "now") {
-    app.append(
-      el("div", { class: "callout" }, [
-        el("strong", {}, ["A separate neutral cable is still debatable. "]),
-        `Running a 14/2 beside each 14/3 puts a neutral at ${four ? "Switch 2 and in the 4-way box" : "Switch 2"}, but it splits one circuit across two cables. NEC 300.3(B) wants a circuit's conductors in the same cable so their currents cancel, and some inspectors question a separate neutral cable, because a smart switch's standby current would leave on one cable and return on the other. The cleanest options are a 14/4 on ${four ? "both runs" : "the run"} between the switch boxes (rare and hard to find), or re-routing to the recommended layout: power at Switch 1, 14/3 to ${four ? "the 4-way and on to Switch 2" : "Switch 2"}, and 14/2 from Switch 2 to the light. Several 3-ways or 4-ways on the same breaker in the same boxes can share one neutral at each location, because NEC 404.2(C) asks for a neutral at the switch location, not one per switch. Different circuits each need their own neutral (NEC 200.4), except a multiwire branch circuit with a handle-tied breaker.`,
-      ]),
-    );
-  }
-  if (info.warn === "old") {
-    app.append(
-      el("div", { class: "callout" }, [
-        el("strong", {}, ["Pre-2011 method, not for new work. "]),
-        `A single 14/3 between the switch boxes leaves no neutral at Switch 2${four ? " or in the 4-way box" : ""}. The neutral-at-the-switch rule, NEC 404.2(C), first appeared in the 2011 NEC. Washington did not adopt the 2011 edition: L&I went from the 2008 NEC to the 2014 NEC, effective July 1, 2014 (WAC 296-46B-010), so in Washington this wiring was allowed before that date. Use the 14/3 + 14/2 option, or better, the recommended layout, for anything new.`,
-      ]),
-    );
-  }
+  const note = warningText(state.power, era, neutral);
+  const head = el("div", { class: "layout-head" }, [
+    el("h2", {}, [info.title]),
+    el("span", { class: state.power === "sw1" ? "badge" : "badge extra" }, [
+      state.power === "sw1" ? "Neutral at every box with standard cable" : "Needs extra conductor for neutral",
+    ]),
+  ]);
+  const parts = [controls];
+  if (note) parts.push(warnLine(note));
+  parts.push(head, diagram, props);
+  app.append(...parts);
 
   const steps = el("ol", { class: "steps" });
   for (const step of info.steps) {
@@ -444,7 +563,7 @@ function render() {
           "NEC 404.2(C) requires a grounded conductor (neutral) at lighting-control switch locations. It was added in the 2011 NEC; the 2011 text had exceptions for raceways and for cable runs with accessible framing cavities. Washington went from the 2008 NEC straight to the 2014 NEC, effective July 1, 2014 (L&I rule WSR 14-11-075, WAC 296-46B-010), so the rule applies in Washington from that date. Check WAC 296-46B-010 for the edition currently in force.",
         ]),
         el("li", {}, [
-          "Where power enters at Switch 1 and the light is at the end, the 14/3 already carries a true neutral through every switch box. Where power and the light are both at Switch 1, the feed already lands the grounded conductor in that box, and 404.2(C) requires it at only one location when the whole floor area is visible, so the single 14/3 is the current-code cable. Where power enters at the light, the pre-2011 cable leaves every switch box without a grounded conductor; current code adds one 14/2 from the light to one switch (Switch 1, or Switch 2 when a 4-way sits between the light and the other 3-way). Where the whole floor area is not visible from the combined switch locations, 404.2(C) still requires the grounded conductor at each location.",
+          "Where power enters at Switch 1 and the light is at the end, the 14/3 already carries a true neutral through every switch box. The other layouts need an added conductor for that neutral. Current code keeps the original cable and adds a 14/2, so the neutral is in a second cable on the same circuit (NEC 300.3(B)). One switch box is enough only when the whole floor area is visible from the switches (404.2(C)); otherwise each location needs the grounded conductor.",
         ]),
         el("li", {}, [
           "NEC 200.7(C): a white or gray conductor in a cable that is used as an ungrounded (hot) conductor must be re-identified, usually with red or black tape or marker, at every termination where it is visible. Do not re-mark it white, gray, or green. NEC 200.7(C)(1): in a cable used for single-pole, 3-way, or 4-way switching, a re-marked white may be the supply to the switch but must not be used as the return from the switch to the switched outlet. On this page a re-marked white used as an always-hot supply is shown with black tape, and a re-marked white used as a traveler is shown with red tape. The switched return is always a black conductor.",

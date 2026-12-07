@@ -30,10 +30,6 @@ h1 { font-size: 1.75rem; margin: 8px 0 0; }
 
 h2 { font-size: 1.25rem; margin: 0 0 8px; }
 
-nav.layouts { width: min(1100px, calc(100% - 32px)); margin: 8px auto 0; }
-nav.layouts ul { margin: 0; padding-left: 1.2rem; }
-nav.layouts li { margin: 2px 0; }
-
 .pointer {
   margin: 0;
   padding: 10px 12px;
@@ -56,6 +52,54 @@ fieldset.is-disabled {
 
 fieldset.is-disabled label.choice {
   cursor: default;
+}
+
+fieldset.where label.choice:first-of-type {
+  position: relative;
+  padding-right: 5.8rem;
+}
+
+.less {
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: #b42318;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.warn-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--warn);
+  font-size: 0.92rem;
+}
+
+.warn-line svg { flex: none; margin-top: 2px; }
+
+.layout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.badge {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e7eef3;
+  color: var(--muted);
+}
+
+.badge.extra {
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 fieldset {
