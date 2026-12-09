@@ -340,7 +340,7 @@ function warningText(power, era, neutral) {
   if (neutralOn(power, era) && neutral === "one") {
     return "Relies on the 404.2(C) exception (whole room visible from the switches). Some inspectors reject it.";
   }
-  return "Extra 14/2 for the neutral runs in a second cable (NEC 300.3(B)).";
+  return "";
 }
 
 function persist() {
@@ -563,7 +563,7 @@ function render() {
           "NEC 404.2(C) requires a grounded conductor (neutral) at lighting-control switch locations. It was added in the 2011 NEC; the 2011 text had exceptions for raceways and for cable runs with accessible framing cavities. Washington went from the 2008 NEC straight to the 2014 NEC, effective July 1, 2014 (L&I rule WSR 14-11-075, WAC 296-46B-010), so the rule applies in Washington from that date. Check WAC 296-46B-010 for the edition currently in force.",
         ]),
         el("li", {}, [
-          "Where power enters at Switch 1 and the light is at the end, the 14/3 already carries a true neutral through every switch box. The other layouts need an added conductor for that neutral. Current code keeps the original cable and adds a 14/2, so the neutral is in a second cable on the same circuit (NEC 300.3(B)). One switch box is enough only when the whole floor area is visible from the switches (404.2(C)); otherwise each location needs the grounded conductor.",
+          "Where power enters at Switch 1 and the light is at the end, the 14/3 already carries a true neutral through every switch box. The other layouts need an added conductor for that neutral. Current code keeps the original cable and adds a 14/2, so the neutral is in a second cable on the same circuit. For NM cable, NEC 300.3(B)(3) permits that when the cables are run together along the same route. One switch box is enough only when the whole floor area is visible from the switches (404.2(C)); otherwise each location needs the grounded conductor.",
         ]),
         el("li", {}, [
           "NEC 200.7(C): a white or gray conductor in a cable that is used as an ungrounded (hot) conductor must be re-identified, usually with red or black tape or marker, at every termination where it is visible. Do not re-mark it white, gray, or green. NEC 200.7(C)(1): in a cable used for single-pole, 3-way, or 4-way switching, a re-marked white may be the supply to the switch but must not be used as the return from the switch to the switched outlet. On this page a re-marked white used as an always-hot supply is shown with black tape, and a re-marked white used as a traveler is shown with red tape. The switched return is always a black conductor.",
